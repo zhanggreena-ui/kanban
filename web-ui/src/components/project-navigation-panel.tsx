@@ -226,7 +226,7 @@ export function ProjectNavigationPanel({
 				})}
 				<button
 					type="button"
-					title="Add project"
+					title="Add Local Repo"
 					onClick={onAddProject}
 					disabled={removingProjectId !== null}
 					className="w-8 h-8 rounded-md text-xs shrink-0 border-0 cursor-pointer flex items-center justify-center bg-transparent text-text-tertiary hover:text-text-secondary hover:bg-surface-2 mt-auto"
@@ -273,7 +273,7 @@ export function ProjectNavigationPanel({
 									: "text-text-secondary hover:text-text-primary",
 							)}
 						>
-							Projects
+							AntCode Repo
 						</button>
 						<button
 							type="button"
@@ -339,7 +339,7 @@ export function ProjectNavigationPanel({
 								disabled={removingProjectId !== null}
 							>
 								<Plus size={14} className="shrink-0" />
-								<span className="text-sm">Add Project</span>
+								<span className="text-sm">Add Local Repo</span>
 							</button>
 						) : null}
 					</div>
