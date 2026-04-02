@@ -89,8 +89,12 @@ export type RuntimeTaskImage = z.infer<typeof runtimeTaskImageSchema>;
 
 export const runtimeBoardCardSchema = z.object({
 	id: z.string(),
+	dimaId: z.string().optional(),
 	prompt: z.string(),
 	startInPlanMode: z.boolean(),
+	startInSddMode: z.boolean().optional(),
+	syncDimaEnabled: z.boolean().optional(),
+	syncDimaAt: z.number().optional(),
 	autoReviewEnabled: z.boolean().optional(),
 	autoReviewMode: runtimeTaskAutoReviewModeSchema.optional(),
 	images: z.array(runtimeTaskImageSchema).optional(),
