@@ -1,6 +1,7 @@
 import type { RuntimeBoardColumnId, RuntimeTaskAutoReviewMode, RuntimeTaskImage } from "@/runtime/types";
 
-export type BoardColumnId = RuntimeBoardColumnId;
+export type BoardColumnId = RuntimeBoardColumnId | "done" | "cancelled";
+export type BoardCompletionState = "done" | "cancelled";
 
 export type TaskAutoReviewMode = RuntimeTaskAutoReviewMode;
 export type TaskImage = RuntimeTaskImage;
@@ -48,6 +49,7 @@ export interface BoardCard {
 	autoReviewMode?: TaskAutoReviewMode;
 	images?: TaskImage[];
 	baseRef: string;
+	completionState?: BoardCompletionState;
 	createdAt: number;
 	updatedAt: number;
 }
@@ -85,4 +87,8 @@ export interface CardSelection {
 	card: BoardCard;
 	column: BoardColumn;
 	allColumns: BoardColumn[];
+}
+
+export function isTerminalBoardColumnId(columnId: BoardColumnId): columnId is "done" | "cancelled" | "trash" {
+	return columnId === "done" || columnId === "cancelled" || columnId === "trash";
 }

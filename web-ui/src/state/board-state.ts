@@ -1,17 +1,19 @@
 import type { DropResult } from "@hello-pangea/dnd";
 import { createShortTaskId } from "@runtime-task-id";
 import * as runtimeTaskState from "@runtime-task-state";
-
 import { createInitialBoardData } from "@/data/board-data";
+import type { RuntimeBoardCard, RuntimeBoardColumn, RuntimeBoardColumnId, RuntimeBoardData } from "@/runtime/types";
 import { isAllowedCrossColumnCardMove, type ProgrammaticCardMoveInFlight } from "@/state/drag-rules";
 import {
 	type BoardCard,
 	type BoardColumn,
 	type BoardColumnId,
+	type BoardCompletionState,
 	type BoardData,
 	type BoardDependency,
 	type CardSelection,
 	DEFAULT_TASK_AUTO_REVIEW_MODE,
+	isTerminalBoardColumnId,
 	resolveTaskAutoReviewMode,
 	type TaskAutoReviewMode,
 	type TaskImage,
@@ -57,10 +59,126 @@ function withUpdatedColumns(board: BoardData, columns: BoardColumn[]): BoardData
 }
 
 function normalizeColumnId(id: string): BoardColumnId | null {
-	if (id === "backlog" || id === "in_progress" || id === "review" || id === "trash") {
+	if (
+		id === "backlog" ||
+		id === "in_progress" ||
+		id === "review" ||
+		id === "done" ||
+		id === "cancelled" ||
+		id === "trash"
+	) {
 		return id;
 	}
 	return null;
+}
+
+function resolveLocalColumnId(columnId: BoardColumnId): BoardColumnId {
+	return columnId === "trash" ? "cancelled" : columnId;
+}
+
+function getColumnCompletionState(columnId: BoardColumnId): BoardCompletionState | undefined {
+	return columnId === "done" || columnId === "cancelled" ? columnId : undefined;
+}
+
+function toRuntimeColumnId(columnId: BoardColumnId): RuntimeBoardColumnId {
+	if (columnId === "done" || columnId === "cancelled" || columnId === "trash") {
+		return "trash";
+	}
+	return columnId;
+}
+
+function normalizeRuntimeCard(card: RuntimeBoardCard, completionState?: BoardCompletionState): BoardCard {
+	return {
+		...card,
+		...(completionState ? { completionState } : {}),
+	};
+}
+
+function createEmptyColumns(): BoardColumn[] {
+	return createInitialBoardData().columns.map((column) => ({ ...column, cards: [] as BoardCard[] }));
+}
+
+function deserializeRuntimeBoard(board: RuntimeBoardData): BoardData {
+	const columns = createEmptyColumns();
+	const columnById = new Map(columns.map((column) => [column.id, column]));
+
+	for (const column of board.columns) {
+		if (column.id === "trash") {
+			for (const card of column.cards) {
+				const completionState = card.completionState === "done" ? "done" : "cancelled";
+				columnById.get(completionState)?.cards.push(normalizeRuntimeCard(card, completionState));
+			}
+			continue;
+		}
+		const localColumn = columnById.get(column.id);
+		if (!localColumn) {
+			continue;
+		}
+		localColumn.cards = column.cards.map((card) => normalizeRuntimeCard(card));
+	}
+
+	return {
+		columns,
+		dependencies: board.dependencies.map((dependency) => ({ ...dependency })),
+	};
+}
+
+function serializeRuntimeCard(card: BoardCard, completionState?: BoardCompletionState): RuntimeBoardCard {
+	return {
+		id: card.id,
+		prompt: card.prompt,
+		startInPlanMode: card.startInPlanMode,
+		autoReviewEnabled: card.autoReviewEnabled,
+		autoReviewMode: card.autoReviewMode,
+		images: card.images,
+		baseRef: card.baseRef,
+		...(completionState
+			? { completionState }
+			: card.completionState
+				? { completionState: card.completionState }
+				: {}),
+		createdAt: card.createdAt,
+		updatedAt: card.updatedAt,
+	};
+}
+
+function serializeBoardToRuntime(board: BoardData): RuntimeBoardData {
+	const runtimeColumns: RuntimeBoardColumn[] = [
+		{ id: "backlog", title: "待开始", cards: [] },
+		{ id: "in_progress", title: "进行中", cards: [] },
+		{ id: "review", title: "待审核", cards: [] },
+		{ id: "trash", title: "回收站", cards: [] },
+	];
+	const runtimeColumnById = new Map(runtimeColumns.map((column) => [column.id, column]));
+
+	for (const column of board.columns) {
+		const resolvedColumnId = resolveLocalColumnId(column.id);
+		if (resolvedColumnId === "done" || resolvedColumnId === "cancelled") {
+			const trashColumn = runtimeColumnById.get("trash");
+			if (!trashColumn) {
+				continue;
+			}
+			for (const card of column.cards) {
+				trashColumn.cards.push(serializeRuntimeCard(card, resolvedColumnId));
+			}
+			continue;
+		}
+
+		const runtimeColumn = runtimeColumnById.get(toRuntimeColumnId(resolvedColumnId));
+		if (!runtimeColumn) {
+			continue;
+		}
+		runtimeColumn.cards = column.cards.map((card) => serializeRuntimeCard(card));
+	}
+
+	return {
+		columns: runtimeColumns,
+		dependencies: board.dependencies.map((dependency) => ({ ...dependency })),
+	};
+}
+
+function updateBoardDependencies(board: BoardData): BoardData {
+	return deserializeRuntimeBoard(runtimeTaskState.updateTaskDependencies(serializeBoardToRuntime(board)));
 }
 
 function createBrowserUuid(): string {
@@ -106,6 +224,7 @@ function normalizeCard(rawCard: unknown): BoardCard | null {
 		autoReviewMode?: unknown;
 		images?: unknown;
 		baseRef?: unknown;
+		completionState?: unknown;
 		createdAt?: unknown;
 		updatedAt?: unknown;
 	};
@@ -130,6 +249,8 @@ function normalizeCard(rawCard: unknown): BoardCard | null {
 		),
 		images: normalizeTaskImages(card.images),
 		baseRef,
+		completionState:
+			card.completionState === "done" || card.completionState === "cancelled" ? card.completionState : undefined,
 		createdAt: typeof card.createdAt === "number" ? card.createdAt : now,
 		updatedAt: typeof card.updatedAt === "number" ? card.updatedAt : now,
 	};
@@ -202,8 +323,7 @@ export function normalizeBoardData(rawBoard: unknown): BoardData | null {
 		return null;
 	}
 
-	const initial = createInitialBoardData();
-	const normalizedColumns = initial.columns.map((column) => ({ ...column, cards: [] as BoardCard[] }));
+	const normalizedColumns = createEmptyColumns();
 	const columnById = new Map(normalizedColumns.map((column) => [column.id, column]));
 
 	for (const rawColumn of candidateColumns) {
@@ -218,15 +338,20 @@ export function normalizeBoardData(rawBoard: unknown): BoardData | null {
 		if (!normalizedId) {
 			continue;
 		}
-		const normalizedColumn = columnById.get(normalizedId);
-		if (!normalizedColumn || !Array.isArray(column.cards)) {
+		if (!Array.isArray(column.cards)) {
 			continue;
 		}
 		for (const rawCard of column.cards) {
 			const card = normalizeCard(rawCard);
-			if (card) {
-				normalizedColumn.cards.push(card);
+			if (!card) {
+				continue;
 			}
+			if (normalizedId === "trash") {
+				const completionState = card.completionState === "done" ? "done" : "cancelled";
+				columnById.get(completionState)?.cards.push({ ...card, completionState });
+				continue;
+			}
+			columnById.get(resolveLocalColumnId(normalizedId))?.cards.push(card);
 		}
 	}
 
@@ -242,7 +367,7 @@ export function normalizeBoardData(rawBoard: unknown): BoardData | null {
 		}
 	}
 
-	return runtimeTaskState.updateTaskDependencies({
+	return updateBoardDependencies({
 		columns: normalizedColumns,
 		dependencies: normalizedDependencies,
 	});
@@ -266,8 +391,8 @@ export function addTaskToColumnWithResult(
 		throw new Error("Task prompt is required.");
 	}
 	const result = runtimeTaskState.addTaskToColumn(
-		board,
-		columnId,
+		serializeBoardToRuntime(board),
+		toRuntimeColumnId(columnId),
 		{
 			prompt,
 			startInPlanMode: draft.startInPlanMode,
@@ -278,17 +403,19 @@ export function addTaskToColumnWithResult(
 		},
 		createBrowserUuid,
 	);
-	const task: BoardCard = draft.dimaId ? { ...result.task, dimaId: draft.dimaId } : result.task;
+	const normalizedTask = normalizeRuntimeCard(result.task);
+	const task: BoardCard = draft.dimaId ? { ...normalizedTask, dimaId: draft.dimaId } : normalizedTask;
+	const deserializedBoard = deserializeRuntimeBoard(result.board);
 	const boardWithDimaId =
-		task !== result.task
+		task !== normalizedTask
 			? {
-					...result.board,
-					columns: result.board.columns.map((column) => ({
+					...deserializedBoard,
+					columns: deserializedBoard.columns.map((column) => ({
 						...column,
-						cards: column.cards.map((card) => (card.id === task.id ? task : card)),
+						cards: column.cards.map((card) => (card.id === task.id ? { ...card, dimaId: task.dimaId } : card)),
 					})),
 				}
-			: result.board;
+			: deserializedBoard;
 	return {
 		board: boardWithDimaId,
 		task,
@@ -303,26 +430,35 @@ export interface AddTaskDependencyResult {
 }
 
 export function addTaskDependency(board: BoardData, fromTaskId: string, toTaskId: string): AddTaskDependencyResult {
-	return runtimeTaskState.addTaskDependency(board, fromTaskId, toTaskId);
+	const result = runtimeTaskState.addTaskDependency(serializeBoardToRuntime(board), fromTaskId, toTaskId);
+	return { ...result, board: deserializeRuntimeBoard(result.board) };
 }
 
 export function canCreateTaskDependency(board: BoardData, fromTaskId: string, toTaskId: string): boolean {
-	return runtimeTaskState.canAddTaskDependency(board, fromTaskId, toTaskId);
+	return runtimeTaskState.canAddTaskDependency(serializeBoardToRuntime(board), fromTaskId, toTaskId);
 }
 
 export function removeTaskDependency(board: BoardData, dependencyId: string): { board: BoardData; removed: boolean } {
-	return runtimeTaskState.removeTaskDependency(board, dependencyId);
+	const result = runtimeTaskState.removeTaskDependency(serializeBoardToRuntime(board), dependencyId);
+	return { ...result, board: deserializeRuntimeBoard(result.board) };
 }
 
 export function getReadyLinkedTaskIdsForTaskInTrash(board: BoardData, taskId: string): string[] {
-	return runtimeTaskState.getReadyLinkedTaskIdsForTaskInTrash(board, taskId);
+	return runtimeTaskState.getReadyLinkedTaskIdsForTaskInTrash(serializeBoardToRuntime(board), taskId);
 }
 
 export function trashTaskAndGetReadyLinkedTaskIds(
 	board: BoardData,
 	taskId: string,
 ): { board: BoardData; moved: boolean; readyTaskIds: string[] } {
-	return runtimeTaskState.trashTaskAndGetReadyLinkedTaskIds(board, taskId);
+	const result = runtimeTaskState.trashTaskAndGetReadyLinkedTaskIds(serializeBoardToRuntime(board), taskId);
+	const nextBoard = deserializeRuntimeBoard(result.board);
+	const movedToCancelled = moveTaskToColumn(nextBoard, taskId, "cancelled", { insertAtTop: true });
+	return {
+		board: movedToCancelled.board,
+		moved: result.moved,
+		readyTaskIds: result.readyTaskIds,
+	};
 }
 
 export function applyDragResult(
@@ -344,8 +480,15 @@ export function applyDragResult(
 		return { board };
 	}
 
-	const sourceColumnIndex = board.columns.findIndex((column) => column.id === source.droppableId);
-	const destinationColumnIndex = board.columns.findIndex((column) => column.id === destination.droppableId);
+	const normalizedSourceId = normalizeColumnId(source.droppableId);
+	const normalizedDestinationId = normalizeColumnId(destination.droppableId);
+	if (!normalizedSourceId || !normalizedDestinationId) {
+		return { board };
+	}
+	const sourceColumnId = resolveLocalColumnId(normalizedSourceId);
+	const destinationColumnId = resolveLocalColumnId(normalizedDestinationId);
+	const sourceColumnIndex = board.columns.findIndex((column) => column.id === sourceColumnId);
+	const destinationColumnIndex = board.columns.findIndex((column) => column.id === destinationColumnId);
 	const sourceColumn = board.columns[sourceColumnIndex];
 	const destinationColumn = board.columns[destinationColumnIndex];
 
@@ -379,7 +522,10 @@ export function applyDragResult(
 
 	const destinationCards = Array.from(destinationColumn.cards);
 	const destinationInsertIndex = options?.programmaticCardMoveInFlight?.insertAtTop ? 0 : destination.index;
-	destinationCards.splice(destinationInsertIndex, 0, updateTaskTimestamp(movedCard));
+	destinationCards.splice(destinationInsertIndex, 0, {
+		...updateTaskTimestamp(movedCard),
+		completionState: getColumnCompletionState(destinationColumn.id),
+	});
 
 	const columns = Array.from(board.columns);
 	columns[sourceColumnIndex] = {
@@ -392,7 +538,7 @@ export function applyDragResult(
 	};
 
 	return {
-		board: runtimeTaskState.updateTaskDependencies(withUpdatedColumns(board, columns)),
+		board: updateBoardDependencies(withUpdatedColumns(board, columns)),
 		moveEvent: {
 			taskId: movedCard.id,
 			fromColumnId: sourceColumn.id,
@@ -406,46 +552,37 @@ export function moveTaskToColumn(
 	targetColumnId: BoardColumnId,
 	options?: { insertAtTop?: boolean },
 ): { board: BoardData; moved: boolean } {
-	const moved = runtimeTaskState.moveTaskToColumn(board, taskId, targetColumnId);
-	if (!moved.moved || !options?.insertAtTop) {
-		return {
-			board: moved.moved ? moved.board : board,
-			moved: moved.moved,
-		};
+	const resolvedTargetColumnId = resolveLocalColumnId(targetColumnId);
+	const sourceColumnIndex = board.columns.findIndex((column) => column.cards.some((card) => card.id === taskId));
+	const targetColumnIndex = board.columns.findIndex((column) => column.id === resolvedTargetColumnId);
+	if (sourceColumnIndex === -1 || targetColumnIndex === -1 || sourceColumnIndex === targetColumnIndex) {
+		return { board, moved: false };
 	}
-	const targetColumnIndex = moved.board.columns.findIndex((column) => column.id === targetColumnId);
-	const targetColumn = moved.board.columns[targetColumnIndex];
-	if (!targetColumn) {
-		return {
-			board: moved.board,
-			moved: moved.moved,
-		};
+	const sourceColumn = board.columns[sourceColumnIndex];
+	const targetColumn = board.columns[targetColumnIndex];
+	if (!sourceColumn || !targetColumn) {
+		return { board, moved: false };
 	}
-	const movedTaskIndex = targetColumn.cards.findIndex((card) => card.id === taskId);
-	if (movedTaskIndex <= 0) {
-		return {
-			board: moved.board,
-			moved: moved.moved,
-		};
+	const sourceCards = Array.from(sourceColumn.cards);
+	const taskIndex = sourceCards.findIndex((card) => card.id === taskId);
+	const [movedTask] = sourceCards.splice(taskIndex, 1);
+	if (!movedTask) {
+		return { board, moved: false };
 	}
 	const targetCards = Array.from(targetColumn.cards);
-	const [movedTask] = targetCards.splice(movedTaskIndex, 1);
-	if (!movedTask) {
-		return {
-			board: moved.board,
-			moved: moved.moved,
-		};
+	const nextTask = {
+		...updateTaskTimestamp(movedTask),
+		completionState: getColumnCompletionState(resolvedTargetColumnId),
+	};
+	if (options?.insertAtTop || isTerminalBoardColumnId(resolvedTargetColumnId)) {
+		targetCards.unshift(nextTask);
+	} else {
+		targetCards.push(nextTask);
 	}
-	targetCards.unshift(movedTask);
-	const columns = Array.from(moved.board.columns);
-	columns[targetColumnIndex] = {
-		...targetColumn,
-		cards: targetCards,
-	};
-	return {
-		board: withUpdatedColumns(moved.board, columns),
-		moved: moved.moved,
-	};
+	const columns = Array.from(board.columns);
+	columns[sourceColumnIndex] = { ...sourceColumn, cards: sourceCards };
+	columns[targetColumnIndex] = { ...targetColumn, cards: targetCards };
+	return { board: updateBoardDependencies(withUpdatedColumns(board, columns)), moved: true };
 }
 
 export function updateTask(board: BoardData, taskId: string, draft: TaskDraft): { board: BoardData; updated: boolean } {
@@ -532,13 +669,14 @@ export function clearColumnTasks(
 	board: BoardData,
 	columnId: BoardColumnId,
 ): { board: BoardData; clearedTaskIds: string[] } {
-	const targetColumn = board.columns.find((column) => column.id === columnId);
+	const resolvedColumnId = resolveLocalColumnId(columnId);
+	const targetColumn = board.columns.find((column) => column.id === resolvedColumnId);
 	if (!targetColumn || targetColumn.cards.length === 0) {
 		return { board, clearedTaskIds: [] };
 	}
 
 	const clearedTaskIds = targetColumn.cards.map((card) => card.id);
-	const columns = board.columns.map((column) => (column.id === columnId ? { ...column, cards: [] } : column));
+	const columns = board.columns.map((column) => (column.id === resolvedColumnId ? { ...column, cards: [] } : column));
 	const boardWithUpdatedColumns = withUpdatedColumns(board, columns);
 
 	return {
@@ -562,5 +700,10 @@ export function findCardSelection(board: BoardData, taskId: string): CardSelecti
 }
 
 export function getTaskColumnId(board: BoardData, taskId: string): BoardColumnId | null {
-	return runtimeTaskState.getTaskColumnId(board, taskId);
+	for (const column of board.columns) {
+		if (column.cards.some((card) => card.id === taskId)) {
+			return column.id;
+		}
+	}
+	return null;
 }

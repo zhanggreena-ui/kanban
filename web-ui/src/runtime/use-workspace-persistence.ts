@@ -9,6 +9,77 @@ import type { BoardData } from "@/types";
 
 const WORKSPACE_STATE_PERSIST_DEBOUNCE_MS = 120;
 
+function serializeBoardForPersistence(board: BoardData): RuntimeWorkspaceStateSaveRequest["board"] {
+	const runtimeColumns = [
+		{
+			id: "backlog" as const,
+			title: "待开始",
+			cards: [] as RuntimeWorkspaceStateSaveRequest["board"]["columns"][number]["cards"],
+		},
+		{
+			id: "in_progress" as const,
+			title: "进行中",
+			cards: [] as RuntimeWorkspaceStateSaveRequest["board"]["columns"][number]["cards"],
+		},
+		{
+			id: "review" as const,
+			title: "待审核",
+			cards: [] as RuntimeWorkspaceStateSaveRequest["board"]["columns"][number]["cards"],
+		},
+		{
+			id: "trash" as const,
+			title: "回收站",
+			cards: [] as RuntimeWorkspaceStateSaveRequest["board"]["columns"][number]["cards"],
+		},
+	];
+	const runtimeColumnById = new Map(runtimeColumns.map((column) => [column.id, column]));
+
+	for (const column of board.columns) {
+		if (column.id === "done" || column.id === "cancelled" || column.id === "trash") {
+			const trashColumn = runtimeColumnById.get("trash");
+			if (!trashColumn) {
+				continue;
+			}
+			for (const card of column.cards) {
+				trashColumn.cards.push({
+					id: card.id,
+					prompt: card.prompt,
+					startInPlanMode: card.startInPlanMode,
+					autoReviewEnabled: card.autoReviewEnabled,
+					autoReviewMode: card.autoReviewMode,
+					images: card.images,
+					baseRef: card.baseRef,
+					completionState: column.id === "done" ? "done" : "cancelled",
+					createdAt: card.createdAt,
+					updatedAt: card.updatedAt,
+				});
+			}
+			continue;
+		}
+
+		const runtimeColumn = runtimeColumnById.get(column.id);
+		if (!runtimeColumn) {
+			continue;
+		}
+		runtimeColumn.cards = column.cards.map((card) => ({
+			id: card.id,
+			prompt: card.prompt,
+			startInPlanMode: card.startInPlanMode,
+			autoReviewEnabled: card.autoReviewEnabled,
+			autoReviewMode: card.autoReviewMode,
+			images: card.images,
+			baseRef: card.baseRef,
+			createdAt: card.createdAt,
+			updatedAt: card.updatedAt,
+		}));
+	}
+
+	return {
+		columns: runtimeColumns,
+		dependencies: board.dependencies,
+	};
+}
+
 export interface UseWorkspacePersistenceParams {
 	board: BoardData;
 	sessions: Record<string, RuntimeTaskSessionSummary>;
@@ -101,7 +172,7 @@ export function useWorkspacePersistence({
 				return;
 			}
 			const payload: RuntimeWorkspaceStateSaveRequest = {
-				board,
+				board: serializeBoardForPersistence(board),
 				sessions: sessionsRef.current,
 				expectedRevision: workspaceRevision,
 			};

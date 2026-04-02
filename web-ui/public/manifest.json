@@ -1,6 +1,6 @@
 {
-	"name": "Cline",
-	"short_name": "Cline",
+	"name": "Aidus",
+	"short_name": "Aidus",
 	"start_url": "/",
 	"display": "standalone",
 	"display_override": ["window-controls-overlay"],
@@ -8,12 +8,7 @@
 	"theme_color": "#24292E",
 	"icons": [
 		{
-			"src": "/assets/icon-192.png",
-			"sizes": "192x192",
-			"type": "image/png"
-		},
-		{
-			"src": "/assets/icon-512.png",
+			"src": "/assets/aidus-logo-browser.png",
 			"sizes": "512x512",
 			"type": "image/png"
 		}

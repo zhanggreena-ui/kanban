@@ -12,7 +12,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import type { RuntimeTaskSessionSummary } from "@/runtime/types";
 import { useTaskWorkspaceSnapshotValue } from "@/stores/workspace-metadata-store";
 import type { BoardCard as BoardCardModel, BoardColumnId } from "@/types";
-import { getTaskAutoReviewCancelButtonLabel } from "@/types";
+import { getTaskAutoReviewCancelButtonLabel, isTerminalBoardColumnId } from "@/types";
 import { formatPathForDisplay } from "@/utils/path-display";
 import { useMeasure } from "@/utils/react-use";
 import {
@@ -248,7 +248,7 @@ export function BoardCard({
 	const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
 	const [isSessionPreviewExpanded, setIsSessionPreviewExpanded] = useState(false);
 	const reviewWorkspaceSnapshot = useTaskWorkspaceSnapshotValue(card.id);
-	const isTrashCard = columnId === "trash";
+	const isTrashCard = isTerminalBoardColumnId(columnId);
 	const isCardInteractive = !isTrashCard;
 	const titleWidth = titleRect.width > 0 ? titleRect.width : titleWidthFallback;
 	const descriptionWidth = descriptionRect.width > 0 ? descriptionRect.width : descriptionWidthFallback;
@@ -513,7 +513,7 @@ export function BoardCard({
 										icon={<Play size={14} />}
 										variant="ghost"
 										size="sm"
-										aria-label="Start task"
+										aria-label="启动任务"
 										onMouseDown={stopEvent}
 										onClick={(event) => {
 											stopEvent(event);
@@ -526,21 +526,21 @@ export function BoardCard({
 										variant="ghost"
 										size="sm"
 										disabled={isMoveToTrashLoading}
-										aria-label="Move task to trash"
+										aria-label="移入已取消"
 										onMouseDown={stopEvent}
 										onClick={(event) => {
 											stopEvent(event);
 											onMoveToTrash?.(card.id);
 										}}
 									/>
-								) : columnId === "trash" ? (
+								) : isTrashCard ? (
 									<Tooltip
 										side="bottom"
 										content={
 											<>
-												Restore session
+												恢复任务
 												<br />
-												in new worktree
+												并重建工作区
 											</>
 										}
 									>
@@ -548,7 +548,7 @@ export function BoardCard({
 											icon={<RotateCcw size={12} />}
 											variant="ghost"
 											size="sm"
-											aria-label="Restore task from trash"
+											aria-label="恢复任务"
 											onMouseDown={stopEvent}
 											onClick={(event) => {
 												stopEvent(event);

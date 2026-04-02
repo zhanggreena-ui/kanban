@@ -33,10 +33,16 @@ export function isAllowedCrossColumnCardMove(
 	if (fromColumnId === "backlog" && toColumnId === "in_progress") {
 		return true;
 	}
-	if (toColumnId === "trash" && fromColumnId !== "trash") {
+	if (fromColumnId === "review" && toColumnId === "done") {
 		return true;
 	}
-	if (fromColumnId === "trash" && toColumnId === "review") {
+	if (toColumnId === "cancelled" && fromColumnId !== "cancelled" && fromColumnId !== "done") {
+		return true;
+	}
+	if (
+		(fromColumnId === "done" || fromColumnId === "cancelled" || fromColumnId === "trash") &&
+		toColumnId === "review"
+	) {
 		return true;
 	}
 	if (
@@ -91,8 +97,15 @@ export function isCardDropDisabled(
 			programmaticCardMoveInFlight: options?.programmaticCardMoveInFlight,
 		});
 	}
-	if (columnId === "trash") {
-		return activeDragSourceColumnId === "trash";
+	if (columnId === "done") {
+		return activeDragSourceColumnId !== "review";
+	}
+	if (columnId === "cancelled" || columnId === "trash") {
+		return (
+			activeDragSourceColumnId === "done" ||
+			activeDragSourceColumnId === "cancelled" ||
+			activeDragSourceColumnId === "trash"
+		);
 	}
 	return false;
 }

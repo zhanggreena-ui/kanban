@@ -376,7 +376,7 @@ describe("board dependency state", () => {
 		expect(inProgressColumn?.cards.map((card) => card.id)).toEqual([taskA, taskC]);
 	});
 
-	it("preserves manual cross-column trash drop positions", () => {
+	it("preserves manual cross-column cancelled drop positions", () => {
 		const fixture = createBacklogBoard(["Task A", "Task B", "Task C"]);
 		const taskA = requireTaskId(fixture.taskIdByPrompt["Task A"], "Task A");
 		const taskB = requireTaskId(fixture.taskIdByPrompt["Task B"], "Task B");
@@ -393,7 +393,7 @@ describe("board dependency state", () => {
 			draggableId: taskC,
 			type: "CARD",
 			source: { droppableId: "review", index: 0 },
-			destination: { droppableId: "trash", index: 2 },
+			destination: { droppableId: "cancelled", index: 2 },
 			mode: "SNAP",
 			reason: "DROP",
 			combine: null,
@@ -401,13 +401,13 @@ describe("board dependency state", () => {
 		expect(movedToTrash.moveEvent).toMatchObject({
 			taskId: taskC,
 			fromColumnId: "review",
-			toColumnId: "trash",
+			toColumnId: "cancelled",
 		});
-		const trashColumn = movedToTrash.board.columns.find((column) => column.id === "trash");
+		const trashColumn = movedToTrash.board.columns.find((column) => column.id === "cancelled");
 		expect(trashColumn?.cards.map((card) => card.id)).toEqual([taskB, taskA, taskC]);
 	});
 
-	it("allows manual trash to review drags", () => {
+	it("allows manual cancelled to review drags", () => {
 		const fixture = createBacklogBoard(["Task A", "Task B"]);
 		const taskA = requireTaskId(fixture.taskIdByPrompt["Task A"], "Task A");
 		const taskB = requireTaskId(fixture.taskIdByPrompt["Task B"], "Task B");
@@ -420,7 +420,7 @@ describe("board dependency state", () => {
 		const movedToReview = applyDragResult(movedBToReview.board, {
 			draggableId: taskA,
 			type: "CARD",
-			source: { droppableId: "trash", index: 0 },
+			source: { droppableId: "cancelled", index: 0 },
 			destination: { droppableId: "review", index: 1 },
 			mode: "SNAP",
 			reason: "DROP",
@@ -428,7 +428,7 @@ describe("board dependency state", () => {
 		});
 		expect(movedToReview.moveEvent).toMatchObject({
 			taskId: taskA,
-			fromColumnId: "trash",
+			fromColumnId: "cancelled",
 			toColumnId: "review",
 		});
 		expect(getTaskColumnId(movedToReview.board, taskA)).toBe("review");
@@ -436,7 +436,7 @@ describe("board dependency state", () => {
 		expect(reviewColumn?.cards.map((card) => card.id)).toEqual([taskB, taskA]);
 	});
 
-	it("inserts programmatic trash drags at the top of trash", () => {
+	it("inserts programmatic cancelled drags at the top of cancelled", () => {
 		const fixture = createBacklogBoard(["Task A", "Task B", "Task C"]);
 		const taskA = requireTaskId(fixture.taskIdByPrompt["Task A"], "Task A");
 		const taskB = requireTaskId(fixture.taskIdByPrompt["Task B"], "Task B");
@@ -455,7 +455,7 @@ describe("board dependency state", () => {
 				draggableId: taskC,
 				type: "CARD",
 				source: { droppableId: "review", index: 0 },
-				destination: { droppableId: "trash", index: 2 },
+				destination: { droppableId: "cancelled", index: 2 },
 				mode: "SNAP",
 				reason: "DROP",
 				combine: null,
@@ -464,7 +464,7 @@ describe("board dependency state", () => {
 				programmaticCardMoveInFlight: {
 					taskId: taskC,
 					fromColumnId: "review",
-					toColumnId: "trash",
+					toColumnId: "cancelled",
 					insertAtTop: true,
 				},
 			},
@@ -472,9 +472,9 @@ describe("board dependency state", () => {
 		expect(movedToTrash.moveEvent).toMatchObject({
 			taskId: taskC,
 			fromColumnId: "review",
-			toColumnId: "trash",
+			toColumnId: "cancelled",
 		});
-		const trashColumn = movedToTrash.board.columns.find((column) => column.id === "trash");
+		const trashColumn = movedToTrash.board.columns.find((column) => column.id === "cancelled");
 		expect(trashColumn?.cards.map((card) => card.id)).toEqual([taskC, taskB, taskA]);
 	});
 

@@ -262,8 +262,9 @@ export function useBoardInteractions({
 	);
 
 	const trashTaskIds = useMemo(() => {
-		const trashColumn = board.columns.find((column) => column.id === "trash");
-		return trashColumn ? trashColumn.cards.map((card) => card.id) : [];
+		return board.columns
+			.filter((column) => column.id === "done" || column.id === "cancelled")
+			.flatMap((column) => column.cards.map((card) => card.id));
 	}, [board.columns]);
 	const trashTaskCount = trashTaskIds.length;
 
@@ -468,10 +469,11 @@ export function useBoardInteractions({
 					summary.state === "interrupted" &&
 					previous?.state !== "interrupted" &&
 					columnId &&
-					columnId !== "trash"
+					columnId !== "done" &&
+					columnId !== "cancelled"
 				) {
 					const nextTaskId = getNextDetailTaskIdAfterTrashMove(nextBoard, summary.taskId);
-					const programmaticMoveAttempt = tryProgrammaticCardMove(summary.taskId, columnId, "trash", {
+					const programmaticMoveAttempt = tryProgrammaticCardMove(summary.taskId, columnId, "cancelled", {
 						skipTrashWorkflow: true,
 					});
 					if (programmaticMoveAttempt === "started" || programmaticMoveAttempt === "blocked") {
@@ -483,7 +485,7 @@ export function useBoardInteractions({
 						);
 						continue;
 					}
-					const moved = moveTaskToColumn(nextBoard, summary.taskId, "trash", { insertAtTop: true });
+					const moved = moveTaskToColumn(nextBoard, summary.taskId, "cancelled", { insertAtTop: true });
 					if (moved.moved) {
 						setSelectedTaskId((currentSelectedTaskId) =>
 							currentSelectedTaskId === summary.taskId ? nextTaskId : currentSelectedTaskId,
@@ -544,7 +546,7 @@ export function useBoardInteractions({
 					if (currentColumnId !== "review") {
 						return currentBoard;
 					}
-					const reverted = moveTaskToColumn(currentBoard, taskId, "trash", {
+					const reverted = moveTaskToColumn(currentBoard, taskId, "cancelled", {
 						insertAtTop: true,
 					});
 					return reverted.moved ? reverted.board : currentBoard;
@@ -577,7 +579,7 @@ export function useBoardInteractions({
 				if (currentColumnId !== "review") {
 					return currentBoard;
 				}
-				const reverted = moveTaskToColumn(currentBoard, taskId, "trash", {
+				const reverted = moveTaskToColumn(currentBoard, taskId, "cancelled", {
 					insertAtTop: true,
 				});
 				return reverted.moved ? reverted.board : currentBoard;
@@ -604,7 +606,7 @@ export function useBoardInteractions({
 				return;
 			}
 
-			if (moveEvent.toColumnId === "trash") {
+			if (moveEvent.toColumnId === "cancelled") {
 				setBoard(applied.board);
 				if (programmaticMoveBehavior?.skipTrashWorkflow) {
 					resolvePendingProgrammaticTrashMove(moveEvent.taskId);
@@ -620,7 +622,12 @@ export function useBoardInteractions({
 				return;
 			}
 
-			if (moveEvent.fromColumnId === "trash" && moveEvent.toColumnId === "review") {
+			if (
+				(moveEvent.fromColumnId === "done" ||
+					moveEvent.fromColumnId === "cancelled" ||
+					moveEvent.fromColumnId === "trash") &&
+				moveEvent.toColumnId === "review"
+			) {
 				setBoard(applied.board);
 				const movedSelection = findCardSelection(applied.board, moveEvent.taskId);
 				if (!movedSelection) {
@@ -769,13 +776,19 @@ export function useBoardInteractions({
 
 	const handleRestoreTaskFromTrash = useCallback(
 		(taskId: string) => {
-			const programmaticMoveAttempt = tryProgrammaticCardMove(taskId, "trash", "review");
+			const selection = findCardSelection(board, taskId);
+			const sourceColumnId = selection?.column.id;
+			if (
+				!sourceColumnId ||
+				(sourceColumnId !== "done" && sourceColumnId !== "cancelled" && sourceColumnId !== "trash")
+			) {
+				return;
+			}
+			const programmaticMoveAttempt = tryProgrammaticCardMove(taskId, sourceColumnId, "review");
 			if (programmaticMoveAttempt === "started" || programmaticMoveAttempt === "blocked") {
 				return;
 			}
-
-			const selection = findCardSelection(board, taskId);
-			if (!selection || selection.column.id !== "trash") {
+			if (!selection) {
 				return;
 			}
 
@@ -827,7 +840,10 @@ export function useBoardInteractions({
 			return;
 		}
 
-		setBoard((currentBoard) => clearColumnTasks(currentBoard, "trash").board);
+		setBoard((currentBoard) => {
+			const clearedDone = clearColumnTasks(currentBoard, "done").board;
+			return clearColumnTasks(clearedDone, "cancelled").board;
+		});
 		setSessions((currentSessions) => {
 			const nextSessions = { ...currentSessions };
 			for (const taskId of taskIds) {

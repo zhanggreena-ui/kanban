@@ -3,7 +3,6 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { ChevronDown, ChevronUp, Ellipsis, Plus } from "lucide-react";
 import { type MouseEvent as ReactMouseEvent, type ReactNode, useCallback, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ClineIcon } from "@/components/ui/cline-icon";
 import { cn } from "@/components/ui/cn";
 import {
 	AlertDialog,
@@ -19,7 +18,6 @@ import { Kbd } from "@/components/ui/kbd";
 import { Spinner } from "@/components/ui/spinner";
 import type { RuntimeProjectSummary } from "@/runtime/types";
 import { LocalStorageKey, readLocalStorageItem, writeLocalStorageItem } from "@/storage/local-storage-store";
-import { formatPathForDisplay } from "@/utils/path-display";
 import { isMacPlatform, modifierKeyLabel } from "@/utils/platform";
 import { useUnmount, useWindowEvent } from "@/utils/react-use";
 
@@ -226,7 +224,7 @@ export function ProjectNavigationPanel({
 				})}
 				<button
 					type="button"
-					title="Add Local Repo"
+					title="Add project"
 					onClick={onAddProject}
 					disabled={removingProjectId !== null}
 					className="w-8 h-8 rounded-md text-xs shrink-0 border-0 cursor-pointer flex items-center justify-center bg-transparent text-text-tertiary hover:text-text-secondary hover:bg-surface-2 mt-auto"
@@ -256,45 +254,46 @@ export function ProjectNavigationPanel({
 			/>
 			<div style={{ padding: "12px 12px 8px" }}>
 				<div>
-					<div className="font-semibold text-base flex items-baseline gap-1.5">
-						<ClineIcon size={18} className="text-text-primary shrink-0 self-center" />
-						Dima Kanban <span className="text-text-secondary font-normal text-xs">v{__APP_VERSION__}</span>
+					<div className="flex items-center gap-3">
+						<div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-black">
+							<img src="/assets/aidus-logo.png" alt="Aidus" className="h-full w-full object-cover" />
+						</div>
+						<div className="text-[18px] font-semibold tracking-[0.01em] text-white">Aidus</div>
 					</div>
 				</div>
-				<div className="mt-2 rounded-md bg-surface-2 p-1">
+				<div className="mt-3 rounded-xl border border-white/6 bg-white/[0.03] p-1">
 					<div className="grid grid-cols-2 gap-1">
 						<button
 							type="button"
 							onClick={() => onActiveSectionChange("projects")}
 							className={cn(
-								"cursor-pointer rounded-sm px-2 py-1 text-xs font-medium",
+								"cursor-pointer rounded-lg px-2 py-1.5 text-xs font-medium",
 								activeSection === "projects"
-									? "bg-surface-4 text-text-primary"
+									? "bg-white/[0.08] text-white"
 									: "text-text-secondary hover:text-text-primary",
 							)}
 						>
-							AntCode Repo
+							项目
 						</button>
 						<button
 							type="button"
 							onClick={() => onActiveSectionChange("agent")}
 							disabled={!canShowAgentSection}
 							className={cn(
-								"cursor-pointer rounded-sm px-2 py-1 text-xs font-medium",
+								"cursor-pointer rounded-lg px-2 py-1.5 text-xs font-medium",
 								activeSection === "agent"
-									? "bg-surface-4 text-text-primary"
+									? "bg-white/[0.08] text-white"
 									: "text-text-secondary hover:text-text-primary",
 								!canShowAgentSection ? "cursor-not-allowed opacity-50" : null,
 							)}
 						>
-							Kanban Agent
+							智能体
 						</button>
 					</div>
 				</div>
 				{activeSection === "agent" ? (
 					<p className="text-text-tertiary text-xs" style={{ padding: "8px 4px 0" }}>
-						Add tasks, link dependencies, break work down, and manage your board. Try asking to create and link
-						some tasks to get started.
+						添加任务、建立依赖、拆解工作，并管理你的看板。可以先让智能体帮你创建一组任务开始使用。
 					</p>
 				) : null}
 			</div>
@@ -339,7 +338,7 @@ export function ProjectNavigationPanel({
 								disabled={removingProjectId !== null}
 							>
 								<Plus size={14} className="shrink-0" />
-								<span className="text-sm">Add Local Repo</span>
+								<span className="text-sm">Add Project</span>
 							</button>
 						) : null}
 					</div>
@@ -427,7 +426,7 @@ const MOD = isMacPlatform ? "⌘" : modifierKeyLabel;
 const ALT = isMacPlatform ? "⌥" : "Alt";
 
 const ESSENTIAL_SHORTCUTS = [
-	{ keys: ["C"], label: "New dima" },
+	{ keys: ["C"], label: "New task" },
 	{ keys: [MOD, "B"], label: "Start backlog tasks" },
 	{ keys: [MOD, "Shift", "S"], label: "Settings" },
 	{ keys: ["Click", MOD], label: "Hold to link tasks" },
@@ -539,37 +538,36 @@ function ProjectRow({
 	onSelect: (id: string) => void;
 	onRemove: (id: string) => void;
 }): React.ReactElement {
-	const displayPath = formatPathForDisplay(project.path);
 	const isRemovingProject = removingProjectId === project.id;
 	const hasAnyProjectRemoval = removingProjectId !== null;
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 	const taskCountBadges: TaskCountBadge[] = [
 		{
 			id: "backlog",
-			title: "Backlog",
-			shortLabel: "B",
+			title: "待开始",
+			shortLabel: "待",
 			toneClassName: "bg-text-primary/15 text-text-primary",
 			count: project.taskCounts.backlog,
 		},
 		{
 			id: "in_progress",
-			title: "In Progress",
-			shortLabel: "IP",
+			title: "进行中",
+			shortLabel: "进",
 			toneClassName: "bg-accent/20 text-accent",
 			count: project.taskCounts.in_progress,
 		},
 		{
 			id: "review",
-			title: "Review",
-			shortLabel: "R",
+			title: "待审核",
+			shortLabel: "审",
 			toneClassName: "bg-status-green/20 text-status-green",
 			count: project.taskCounts.review,
 		},
 		{
 			id: "trash",
-			title: "Trash",
-			shortLabel: "T",
-			toneClassName: "bg-status-red/20 text-status-red",
+			title: "终态",
+			shortLabel: "终",
+			toneClassName: "bg-white/12 text-white/75",
 			count: project.taskCounts.trash,
 		},
 	].filter((item) => item.count > 0);
@@ -585,12 +583,17 @@ function ProjectRow({
 					onSelect(project.id);
 				}
 			}}
-			className={cn("kb-project-row cursor-pointer rounded-md", isCurrent && "kb-project-row-selected")}
+			className={cn(
+				"kb-project-row cursor-pointer rounded-xl border border-transparent",
+				isCurrent && "kb-project-row-selected",
+			)}
 			style={{
 				display: "flex",
 				alignItems: "center",
 				gap: 6,
-				padding: "6px 8px",
+				padding: "10px 10px",
+				background: isCurrent ? "linear-gradient(90deg, #58c8ee 0%, #3f78f6 100%)" : undefined,
+				boxShadow: isCurrent ? "0 16px 40px rgba(63, 120, 246, 0.3)" : undefined,
 			}}
 		>
 			<div className="flex-1 min-w-0">
@@ -602,14 +605,6 @@ function ProjectRow({
 				>
 					{project.name}
 				</div>
-				<div
-					className={cn(
-						"font-mono text-[10px] whitespace-nowrap overflow-hidden text-ellipsis",
-						isCurrent ? "text-white/60" : "text-text-secondary",
-					)}
-				>
-					{displayPath}
-				</div>
 				{taskCountBadges.length > 0 ? (
 					<div className="flex gap-1 mt-1">
 						{taskCountBadges.map((badge) => (
@@ -617,7 +612,7 @@ function ProjectRow({
 								key={badge.id}
 								className={cn(
 									"inline-flex items-center gap-1 rounded-full text-[10px] px-1.5 py-px font-medium",
-									isCurrent ? "bg-white/20 text-white" : badge.toneClassName,
+									isCurrent ? "bg-black/15 text-white" : badge.toneClassName,
 								)}
 								title={badge.title}
 							>
@@ -643,7 +638,7 @@ function ProjectRow({
 							onClick={(e) => {
 								e.stopPropagation();
 							}}
-							aria-label="Project actions"
+							aria-label="项目操作"
 						/>
 					</DropdownMenu.Trigger>
 					<DropdownMenu.Portal>
@@ -658,7 +653,7 @@ function ProjectRow({
 								className="flex items-center gap-2 rounded-sm px-2 py-1.5 text-[13px] text-status-red cursor-pointer outline-none data-[highlighted]:bg-surface-3"
 								onSelect={() => onRemove(project.id)}
 							>
-								Delete
+								删除项目
 							</DropdownMenu.Item>
 						</DropdownMenu.Content>
 					</DropdownMenu.Portal>

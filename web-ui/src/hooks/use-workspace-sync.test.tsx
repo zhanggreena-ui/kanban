@@ -3,7 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createInitialBoardData } from "@/data/board-data";
 import { useWorkspaceSync } from "@/hooks/use-workspace-sync";
-import type { RuntimeTaskSessionSummary, RuntimeWorkspaceStateResponse } from "@/runtime/types";
+import type { RuntimeBoardData, RuntimeTaskSessionSummary, RuntimeWorkspaceStateResponse } from "@/runtime/types";
 import type { BoardData } from "@/types";
 
 const fetchWorkspaceStateMock = vi.hoisted(() => vi.fn());
@@ -12,7 +12,7 @@ vi.mock("@/runtime/workspace-state-query", () => ({
 	fetchWorkspaceState: fetchWorkspaceStateMock,
 }));
 
-function createBoard(taskId: string): BoardData {
+function createRuntimeBoard(taskId: string): RuntimeBoardData {
 	return {
 		columns: [
 			{
@@ -48,7 +48,7 @@ function createWorkspaceState(taskId: string, revision: number): RuntimeWorkspac
 			defaultBranch: "main",
 			branches: ["main"],
 		},
-		board: createBoard(taskId),
+		board: createRuntimeBoard(taskId),
 		sessions: {},
 		revision,
 	};

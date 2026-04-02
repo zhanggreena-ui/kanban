@@ -99,6 +99,7 @@ export const runtimeBoardCardSchema = z.object({
 	autoReviewMode: runtimeTaskAutoReviewModeSchema.optional(),
 	images: z.array(runtimeTaskImageSchema).optional(),
 	baseRef: z.string(),
+	completionState: z.enum(["done", "cancelled"]).optional(),
 	createdAt: z.number(),
 	updatedAt: z.number(),
 });

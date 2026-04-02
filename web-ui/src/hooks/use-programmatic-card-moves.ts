@@ -217,7 +217,7 @@ export function useProgrammaticCardMoves(): {
 				timeoutId,
 			};
 
-			const programmaticMoveAttempt = tryProgrammaticCardMove(taskId, fromColumnId, "trash", {
+			const programmaticMoveAttempt = tryProgrammaticCardMove(taskId, fromColumnId, "cancelled", {
 				skipWorkingChangeWarning: options?.skipWorkingChangeWarning,
 			});
 			if (programmaticMoveAttempt === "blocked") {

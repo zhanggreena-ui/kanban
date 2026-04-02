@@ -44,7 +44,7 @@ export function countTasksByColumn(board: BoardData): {
 			counts.review += column.cards.length;
 			continue;
 		}
-		if (column.id === "trash") {
+		if (column.id === "trash" || column.id === "done" || column.id === "cancelled") {
 			counts.trash += column.cards.length;
 		}
 	}
