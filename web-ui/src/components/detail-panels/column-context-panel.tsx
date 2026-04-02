@@ -1,10 +1,12 @@
 import { type BeforeCapture, DragDropContext, Droppable, type DropResult } from "@hello-pangea/dnd";
-import { ChevronDown, ChevronRight, Play, Trash2 } from "lucide-react";
+import * as RadixPopover from "@radix-ui/react-popover";
+import { ChevronDown, ChevronRight, Download, Play, Plus, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { BoardCard } from "@/components/board-card";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
 import { ColumnIndicator } from "@/components/ui/column-indicator";
 import type { RuntimeTaskSessionSummary } from "@/runtime/types";
 import { findCardColumnId, isCardDropDisabled } from "@/state/drag-rules";
@@ -17,6 +19,7 @@ function ColumnSection({
 	onCardClick,
 	taskSessions,
 	onCreateTask,
+	onImportFromDima,
 	onStartTask,
 	onStartAllTasks,
 	onClearTrash,
@@ -39,6 +42,7 @@ function ColumnSection({
 	onCardClick: (card: BoardCardModel) => void;
 	taskSessions: Record<string, RuntimeTaskSessionSummary>;
 	onCreateTask?: () => void;
+	onImportFromDima?: () => void;
 	onStartTask?: (taskId: string) => void;
 	onStartAllTasks?: () => void;
 	onClearTrash?: () => void;
@@ -56,6 +60,7 @@ function ColumnSection({
 	workspacePath?: string | null;
 }): React.ReactElement {
 	const [open, setOpen] = useState(defaultOpen);
+	const [isCreateMenuOpen, setIsCreateMenuOpen] = useState(false);
 	const canCreate = column.id === "backlog" && onCreateTask;
 	const canStartAllTasks = column.id === "backlog" && onStartAllTasks;
 	const canClearTrash = column.id === "trash" && onClearTrash;
@@ -151,20 +156,65 @@ function ColumnSection({
 								}}
 							>
 								{canCreate ? (
-									<Button
-										icon={<span style={{ fontSize: 16, lineHeight: 1 }}>+</span>}
-										aria-label="Create task"
-										fill
-										onClick={onCreateTask}
-										style={{ marginBottom: 8 }}
-									>
-										<span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-											<span>Create task</span>
-											<span aria-hidden className="text-text-secondary">
-												(c)
-											</span>
-										</span>
-									</Button>
+									<div className="flex mb-2 shrink-0">
+										<Button
+											icon={<Plus size={14} />}
+											aria-label="Create Dima"
+											fill
+											onClick={onCreateTask}
+											className="rounded-r-none"
+										>
+											Create Dima
+										</Button>
+										<RadixPopover.Root open={isCreateMenuOpen} onOpenChange={setIsCreateMenuOpen}>
+											<RadixPopover.Trigger asChild>
+												<Button
+													variant="default"
+													icon={<ChevronDown size={12} />}
+													aria-label="More create options"
+													className="rounded-l-none border-l border-l-border"
+													style={{ width: 28, paddingLeft: 0, paddingRight: 0 }}
+												/>
+											</RadixPopover.Trigger>
+											<RadixPopover.Portal>
+												<RadixPopover.Content
+													className="z-50 rounded-lg border border-border bg-surface-2 p-1 shadow-xl"
+													style={{ animation: "kb-tooltip-show 100ms ease" }}
+													sideOffset={5}
+													align="end"
+												>
+													<div className="min-w-[180px]">
+														<button
+															type="button"
+															className={cn(
+																"flex w-full items-center gap-2 px-2.5 py-1.5 text-[13px] text-text-primary rounded-md hover:bg-surface-3 text-left cursor-pointer",
+															)}
+															onClick={() => {
+																onCreateTask?.();
+																setIsCreateMenuOpen(false);
+															}}
+														>
+															<Plus size={14} className="text-text-secondary" />
+															<span className="flex-1">Create Dima</span>
+														</button>
+														<button
+															type="button"
+															className={cn(
+																"flex w-full items-center gap-2 px-2.5 py-1.5 text-[13px] text-text-primary rounded-md hover:bg-surface-3 text-left cursor-pointer",
+															)}
+															onClick={() => {
+																onImportFromDima?.();
+																setIsCreateMenuOpen(false);
+															}}
+														>
+															<Download size={14} className="text-text-secondary" />
+															<span className="flex-1">Import from Dima</span>
+														</button>
+													</div>
+												</RadixPopover.Content>
+											</RadixPopover.Portal>
+										</RadixPopover.Root>
+									</div>
 								) : null}
 								{(() => {
 									const items: ReactNode[] = [];
@@ -228,6 +278,7 @@ export function ColumnContextPanel({
 	taskSessions,
 	onTaskDragEnd,
 	onCreateTask,
+	onImportFromDima,
 	onStartTask,
 	onStartAllTasks,
 	onClearTrash,
@@ -248,6 +299,7 @@ export function ColumnContextPanel({
 	taskSessions: Record<string, RuntimeTaskSessionSummary>;
 	onTaskDragEnd: (result: DropResult) => void;
 	onCreateTask?: () => void;
+	onImportFromDima?: () => void;
 	onStartTask?: (taskId: string) => void;
 	onStartAllTasks?: () => void;
 	onClearTrash?: () => void;
@@ -335,6 +387,7 @@ export function ColumnContextPanel({
 							onCardClick={(card) => onCardSelect(card.id)}
 							taskSessions={taskSessions}
 							onCreateTask={column.id === "backlog" ? onCreateTask : undefined}
+							onImportFromDima={column.id === "backlog" ? onImportFromDima : undefined}
 							onStartTask={column.id === "backlog" ? onStartTask : undefined}
 							onStartAllTasks={column.id === "backlog" ? onStartAllTasks : undefined}
 							onClearTrash={column.id === "trash" ? onClearTrash : undefined}

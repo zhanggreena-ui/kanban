@@ -376,7 +376,7 @@ export function TaskCreateDialog({
 		[open, mode, handleRunSingleStartAction, onCreateStartAndOpen],
 	);
 
-	const dialogTitle = mode === "multi" ? `New tasks${validTaskCount > 0 ? ` (${validTaskCount})` : ""}` : "New task";
+	const dialogTitle = mode === "multi" ? `New Dimas${validTaskCount > 0 ? ` (${validTaskCount})` : ""}` : "New Dima";
 
 	const taskCountLabel = validTaskCount === 1 ? "task" : "tasks";
 	const primaryStartLabel = effectivePrimaryStartAction === "start" ? "Start task" : "Start and open";
@@ -398,7 +398,7 @@ export function TaskCreateDialog({
 							onImagesChange={onImagesChange}
 							onSubmit={handleCreateSingle}
 							onSubmitAndStart={() => handleRunSingleStartAction("start")}
-							placeholder="Describe the task..."
+							placeholder="Describe the dima issue..."
 							autoFocus
 							workspaceId={workspaceId}
 							showAttachImageButton={false}
