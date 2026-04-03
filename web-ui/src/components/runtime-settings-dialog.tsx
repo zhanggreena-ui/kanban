@@ -841,20 +841,25 @@ export function RuntimeSettingsDialog({
 				) : null}
 
 				<div className="mt-6 pt-4 border-t border-border">
-					<p className="text-text-secondary text-xs m-0">Cline Kanban v{__APP_VERSION__}</p>
+					<p className="text-text-secondary text-xs m-0">Dima Kanban v{__APP_VERSION__}</p>
 					<a
-						href="https://github.com/cline/kanban"
+						href="https://code.alipay.com/coopArk/dima-kanban"
 						target="_blank"
 						rel="noreferrer"
 						className="text-accent text-xs hover:underline"
 					>
-						github.com/cline/kanban
+						code.alipay.com/coopArk/dima-kanban
 					</a>
 					<div className="flex items-center gap-2 mt-2">
 						<Button
 							size="sm"
 							icon={<Bug size={14} />}
-							onClick={() => window.open("https://github.com/cline/kanban/issues", "_blank")}
+							onClick={() =>
+								window.open(
+									"https://project.alipay.com/space/W26001113968/requirement?workItemView=2300100000022",
+									"_blank",
+								)
+							}
 						>
 							Report Issue
 						</Button>
@@ -863,7 +868,7 @@ export function RuntimeSettingsDialog({
 							icon={<Lightbulb size={14} />}
 							onClick={() =>
 								window.open(
-									"https://github.com/cline/kanban/discussions/categories/feature-requests?discussions_q=is%3Aopen+category%3A%22Feature+Requests%22+sort%3Atop",
+									"https://project.alipay.com/space/W26001113968/requirement?workItemView=2300100000022",
 									"_blank",
 								)
 							}

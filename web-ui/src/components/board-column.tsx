@@ -1,9 +1,11 @@
 import { Droppable } from "@hello-pangea/dnd";
-import { Play, Plus, Trash2 } from "lucide-react";
-import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
+import * as RadixPopover from "@radix-ui/react-popover";
+import { ChevronDown, Download, Play, Plus, Trash2 } from "lucide-react";
+import { type MouseEvent as ReactMouseEvent, type ReactNode, useState } from "react";
 
 import { BoardCard } from "@/components/board-card";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
 import { ColumnIndicator } from "@/components/ui/column-indicator";
 import type { RuntimeTaskSessionSummary } from "@/runtime/types";
 import { isCardDropDisabled, type ProgrammaticCardMoveInFlight } from "@/state/drag-rules";
@@ -13,6 +15,7 @@ export function BoardColumn({
 	column,
 	taskSessions,
 	onCreateTask,
+	onImportFromDima,
 	onStartTask,
 	onStartAllTasks,
 	onClearTrash,
@@ -41,6 +44,7 @@ export function BoardColumn({
 	column: BoardColumnModel;
 	taskSessions: Record<string, RuntimeTaskSessionSummary>;
 	onCreateTask?: () => void;
+	onImportFromDima?: () => void;
 	onStartTask?: (taskId: string) => void;
 	onStartAllTasks?: () => void;
 	onClearTrash?: () => void;
@@ -74,14 +78,7 @@ export function BoardColumn({
 		activeDragTaskId,
 		programmaticCardMoveInFlight,
 	});
-	const createTaskButtonText = (
-		<span className="inline-flex items-center gap-1.5">
-			<span>Create task</span>
-			<span aria-hidden className="text-text-secondary">
-				(c)
-			</span>
-		</span>
-	);
+	const [isCreateMenuOpen, setIsCreateMenuOpen] = useState(false);
 
 	return (
 		<section
@@ -133,15 +130,65 @@ export function BoardColumn({
 					{(cardProvided) => (
 						<div ref={cardProvided.innerRef} {...cardProvided.droppableProps} className="kb-column-cards">
 							{canCreate ? (
-								<Button
-									icon={<Plus size={14} />}
-									aria-label="Create task"
-									fill
-									onClick={onCreateTask}
-									style={{ marginBottom: 6, flexShrink: 0 }}
-								>
-									{createTaskButtonText}
-								</Button>
+								<div className="flex mb-1.5 shrink-0">
+									<Button
+										icon={<Plus size={14} />}
+										aria-label="Create New Dima"
+										fill
+										onClick={onCreateTask}
+										className="rounded-r-none"
+									>
+										Create New Dima
+									</Button>
+									<RadixPopover.Root open={isCreateMenuOpen} onOpenChange={setIsCreateMenuOpen}>
+										<RadixPopover.Trigger asChild>
+											<Button
+												variant="default"
+												icon={<ChevronDown size={12} />}
+												aria-label="More create options"
+												className="rounded-l-none border-l border-l-border"
+												style={{ width: 28, paddingLeft: 0, paddingRight: 0 }}
+											/>
+										</RadixPopover.Trigger>
+										<RadixPopover.Portal>
+											<RadixPopover.Content
+												className="z-50 rounded-lg border border-border bg-surface-2 p-1 shadow-xl"
+												style={{ animation: "kb-tooltip-show 100ms ease" }}
+												sideOffset={5}
+												align="end"
+											>
+												<div className="min-w-[180px]">
+													<button
+														type="button"
+														className={cn(
+															"flex w-full items-center gap-2 px-2.5 py-1.5 text-[13px] text-text-primary rounded-md hover:bg-surface-3 text-left cursor-pointer",
+														)}
+														onClick={() => {
+															onCreateTask?.();
+															setIsCreateMenuOpen(false);
+														}}
+													>
+														<Plus size={14} className="text-text-secondary" />
+														<span className="flex-1">Create New Dima</span>
+													</button>
+													<button
+														type="button"
+														className={cn(
+															"flex w-full items-center gap-2 px-2.5 py-1.5 text-[13px] text-text-primary rounded-md hover:bg-surface-3 text-left cursor-pointer",
+														)}
+														onClick={() => {
+															onImportFromDima?.();
+															setIsCreateMenuOpen(false);
+														}}
+													>
+														<Download size={14} className="text-text-secondary" />
+														<span className="flex-1">Import From Dima</span>
+													</button>
+												</div>
+											</RadixPopover.Content>
+										</RadixPopover.Portal>
+									</RadixPopover.Root>
+								</div>
 							) : null}
 
 							{(() => {

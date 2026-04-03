@@ -226,7 +226,7 @@ export function ProjectNavigationPanel({
 				})}
 				<button
 					type="button"
-					title="Add project"
+					title="Add Local Repo"
 					onClick={onAddProject}
 					disabled={removingProjectId !== null}
 					className="w-8 h-8 rounded-md text-xs shrink-0 border-0 cursor-pointer flex items-center justify-center bg-transparent text-text-tertiary hover:text-text-secondary hover:bg-surface-2 mt-auto"
@@ -258,7 +258,7 @@ export function ProjectNavigationPanel({
 				<div>
 					<div className="font-semibold text-base flex items-baseline gap-1.5">
 						<ClineIcon size={18} className="text-text-primary shrink-0 self-center" />
-						Cline <span className="text-text-secondary font-normal text-xs">v{__APP_VERSION__}</span>
+						Dima Kanban <span className="text-text-secondary font-normal text-xs">v{__APP_VERSION__}</span>
 					</div>
 				</div>
 				<div className="mt-2 rounded-md bg-surface-2 p-1">
@@ -273,7 +273,7 @@ export function ProjectNavigationPanel({
 									: "text-text-secondary hover:text-text-primary",
 							)}
 						>
-							Projects
+							AntCode Repo
 						</button>
 						<button
 							type="button"
@@ -339,7 +339,7 @@ export function ProjectNavigationPanel({
 								disabled={removingProjectId !== null}
 							>
 								<Plus size={14} className="shrink-0" />
-								<span className="text-sm">Add Project</span>
+								<span className="text-sm">Add Local Repo</span>
 							</button>
 						) : null}
 					</div>
@@ -427,7 +427,7 @@ const MOD = isMacPlatform ? "⌘" : modifierKeyLabel;
 const ALT = isMacPlatform ? "⌥" : "Alt";
 
 const ESSENTIAL_SHORTCUTS = [
-	{ keys: ["C"], label: "New task" },
+	{ keys: ["C"], label: "New dima" },
 	{ keys: [MOD, "B"], label: "Start backlog tasks" },
 	{ keys: [MOD, "Shift", "S"], label: "Settings" },
 	{ keys: ["Click", MOD], label: "Hold to link tasks" },

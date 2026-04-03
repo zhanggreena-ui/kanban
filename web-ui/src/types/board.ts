@@ -38,8 +38,12 @@ export function getTaskAutoReviewCancelButtonLabel(mode: TaskAutoReviewMode | nu
 
 export interface BoardCard {
 	id: string;
+	dimaId?: string;
 	prompt: string;
 	startInPlanMode: boolean;
+	startInSddMode?: boolean;
+	syncDimaEnabled?: boolean;
+	syncDimaAt?: number;
 	autoReviewEnabled?: boolean;
 	autoReviewMode?: TaskAutoReviewMode;
 	images?: TaskImage[];
