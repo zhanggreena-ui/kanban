@@ -1067,3 +1067,40 @@ export const runtimeHookIngestResponseSchema = z.object({
 	error: z.string().optional(),
 });
 export type RuntimeHookIngestResponse = z.infer<typeof runtimeHookIngestResponseSchema>;
+
+// ---------------------------------------------------------------------------
+// Dima external API – tRPC request/response schemas
+// ---------------------------------------------------------------------------
+
+import {
+	dimaDetailRequestSchema,
+	dimaDetailResponseSchema,
+	dimaImportTaskRequestSchema,
+	dimaImportTaskResponseSchema,
+	dimaQueryRequestSchema,
+	dimaQueryResponseSchema,
+	dimaSyncUpdateRequestSchema,
+	dimaSyncUpdateResponseSchema,
+} from "../dima/dima-types";
+
+export {
+	dimaDetailRequestSchema,
+	dimaDetailResponseSchema,
+	dimaImportTaskRequestSchema,
+	dimaImportTaskResponseSchema,
+	dimaQueryRequestSchema,
+	dimaQueryResponseSchema,
+	dimaSyncUpdateRequestSchema,
+	dimaSyncUpdateResponseSchema,
+};
+
+export type {
+	DimaDetailRequest,
+	DimaDetailResponse,
+	DimaImportTaskRequest,
+	DimaImportTaskResponse,
+	DimaQueryRequest,
+	DimaQueryResponse,
+	DimaSyncUpdateRequest,
+	DimaSyncUpdateResponse,
+} from "../dima/dima-types";
