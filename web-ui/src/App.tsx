@@ -1,6 +1,8 @@
 // Main React composition root for the browser app.
 // Keep this file focused on wiring top-level hooks and surfaces together, and
 // push runtime-specific orchestration down into hooks and service modules.
+
+import type { DimaWorkItem } from "@runtime-contract";
 import { FolderOpen } from "lucide-react";
 import type { ReactElement } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -11,6 +13,7 @@ import { ClearTrashDialog } from "@/components/clear-trash-dialog";
 import { DebugDialog } from "@/components/debug-dialog";
 import { AgentTerminalPanel } from "@/components/detail-panels/agent-terminal-panel";
 import { GitHistoryView } from "@/components/git-history-view";
+import { ImportFromDimaDialog } from "@/components/import-from-dima-dialog";
 import { KanbanBoard } from "@/components/kanban-board";
 import { ProjectNavigationPanel } from "@/components/project-navigation-panel";
 import { ResizableBottomPane } from "@/components/resizable-bottom-pane";
@@ -84,6 +87,7 @@ export default function App(): ReactElement {
 	const [settingsInitialSection, setSettingsInitialSection] = useState<RuntimeSettingsSection | null>(null);
 	const [homeSidebarSection, setHomeSidebarSection] = useState<"projects" | "agent">("projects");
 	const [isClearTrashDialogOpen, setIsClearTrashDialogOpen] = useState(false);
+	const [isImportFromDimaOpen, setIsImportFromDimaOpen] = useState(false);
 	const [isGitHistoryOpen, setIsGitHistoryOpen] = useState(false);
 	const [pendingTaskStartAfterEditId, setPendingTaskStartAfterEditId] = useState<string | null>(null);
 	const taskEditorResetRef = useRef<() => void>(() => {});
@@ -310,6 +314,7 @@ export default function App(): ReactElement {
 		handleSaveAndStartEditedTask,
 		handleCreateTask,
 		handleCreateTasks,
+		handleImportFromDima,
 		resetTaskEditorState,
 	} = useTaskEditor({
 		board,
@@ -545,6 +550,18 @@ export default function App(): ReactElement {
 	const handleCloseGitHistory = useCallback(() => {
 		setIsGitHistoryOpen(false);
 	}, []);
+
+	const handleOpenImportFromDima = useCallback(() => {
+		setIsImportFromDimaOpen(true);
+	}, []);
+
+	const handleImportFromDimaConfirm = useCallback(
+		(items: DimaWorkItem[]) => {
+			handleImportFromDima(items);
+			setIsImportFromDimaOpen(false);
+		},
+		[handleImportFromDima],
+	);
 
 	const {
 		handleProgrammaticCardMoveReady,
@@ -865,6 +882,7 @@ export default function App(): ReactElement {
 											workspacePath={workspacePath}
 											onCardSelect={handleCardSelect}
 											onCreateTask={handleOpenCreateTask}
+											onImportFromDima={handleOpenImportFromDima}
 											onStartTask={handleStartTaskFromBoard}
 											onStartAllTasks={handleStartAllBacklogTasksFromBoard}
 											onClearTrash={handleOpenClearTrash}
@@ -945,6 +963,7 @@ export default function App(): ReactElement {
 								onCardSelect={handleCardSelect}
 								onTaskDragEnd={handleDetailTaskDragEnd}
 								onCreateTask={handleOpenCreateTask}
+								onImportFromDima={handleOpenImportFromDima}
 								onStartTask={handleStartTaskFromBoard}
 								onStartAllTasks={handleStartAllBacklogTasksFromBoard}
 								onClearTrash={handleOpenClearTrash}
@@ -1056,6 +1075,12 @@ export default function App(): ReactElement {
 				taskCount={trashTaskCount}
 				onCancel={() => setIsClearTrashDialogOpen(false)}
 				onConfirm={handleConfirmClearTrash}
+			/>
+			<ImportFromDimaDialog
+				open={isImportFromDimaOpen}
+				onOpenChange={setIsImportFromDimaOpen}
+				workspaceId={currentProjectId}
+				onImport={handleImportFromDimaConfirm}
 			/>
 			<StartupOnboardingDialog
 				open={isStartupOnboardingDialogOpen}

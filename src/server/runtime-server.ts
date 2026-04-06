@@ -223,7 +223,7 @@ export async function createRuntimeServer(deps: CreateRuntimeServerDependencies)
 			}),
 			dimaApi: createDimaApi({
 				baseUrl: process.env.DIMA_API_BASE_URL,
-				staffId: process.env.STAFF_ID ?? "",
+				staffId: deps.workspaceRegistry.getActiveRuntimeConfig().antStaffId || process.env.STAFF_ID || "",
 				token: process.env.DIMA_API_TOKEN,
 			}),
 		};

@@ -210,6 +210,7 @@ export function CardDetailView({
 	onCardSelect,
 	onTaskDragEnd,
 	onCreateTask,
+	onImportFromDima,
 	onStartTask,
 	onStartAllTasks,
 	onClearTrash,
@@ -265,6 +266,7 @@ export function CardDetailView({
 	onCardSelect: (taskId: string) => void;
 	onTaskDragEnd: (result: DropResult) => void;
 	onCreateTask?: () => void;
+	onImportFromDima?: () => void;
 	onStartTask?: (taskId: string) => void;
 	onStartAllTasks?: () => void;
 	onClearTrash?: () => void;
@@ -574,6 +576,7 @@ export function CardDetailView({
 					taskSessions={taskSessions}
 					onTaskDragEnd={onTaskDragEnd}
 					onCreateTask={onCreateTask}
+					onImportFromDima={onImportFromDima}
 					onStartTask={onStartTask}
 					onStartAllTasks={onStartAllTasks}
 					onClearTrash={onClearTrash}

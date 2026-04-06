@@ -303,6 +303,7 @@ export function RuntimeSettingsDialog({
 	const [shortcuts, setShortcuts] = useState<RuntimeProjectShortcut[]>([]);
 	const [commitPromptTemplate, setCommitPromptTemplate] = useState("");
 	const [openPrPromptTemplate, setOpenPrPromptTemplate] = useState("");
+	const [antStaffId, setDimaStaffId] = useState("");
 	const [selectedPromptVariant, setSelectedPromptVariant] = useState<TaskGitAction>("commit");
 	const [copiedVariableToken, setCopiedVariableToken] = useState<string | null>(null);
 	const [saveError, setSaveError] = useState<string | null>(null);
@@ -368,6 +369,7 @@ export function RuntimeSettingsDialog({
 	const initialShortcuts = config?.shortcuts ?? [];
 	const initialCommitPromptTemplate = config?.commitPromptTemplate ?? "";
 	const initialOpenPrPromptTemplate = config?.openPrPromptTemplate ?? "";
+	const initialDimaStaffId = config?.antStaffId ?? "";
 	const clineSettings = useRuntimeSettingsClineController({
 		open,
 		workspaceId,
@@ -410,7 +412,7 @@ export function RuntimeSettingsDialog({
 		}
 		return (
 			normalizeTemplateForComparison(openPrPromptTemplate) !==
-			normalizeTemplateForComparison(initialOpenPrPromptTemplate)
+				normalizeTemplateForComparison(initialOpenPrPromptTemplate) || antStaffId !== initialDimaStaffId
 		);
 	}, [
 		agentAutonomousModeEnabled,
@@ -418,8 +420,10 @@ export function RuntimeSettingsDialog({
 		clineSettings.hasUnsavedChanges,
 		commitPromptTemplate,
 		config,
+		antStaffId,
 		initialAgentAutonomousModeEnabled,
 		initialCommitPromptTemplate,
+		initialDimaStaffId,
 		initialOpenPrPromptTemplate,
 		initialReadyForReviewNotificationsEnabled,
 		initialSelectedAgentId,
@@ -440,10 +444,12 @@ export function RuntimeSettingsDialog({
 		setShortcuts(config?.shortcuts ?? []);
 		setCommitPromptTemplate(config?.commitPromptTemplate ?? "");
 		setOpenPrPromptTemplate(config?.openPrPromptTemplate ?? "");
+		setDimaStaffId(config?.antStaffId ?? "");
 		setSaveError(null);
 	}, [
 		config?.agentAutonomousModeEnabled,
 		config?.commitPromptTemplate,
+		config?.antStaffId,
 		config?.openPrPromptTemplate,
 		config?.readyForReviewNotificationsEnabled,
 		config?.selectedAgentId,
@@ -569,6 +575,7 @@ export function RuntimeSettingsDialog({
 			shortcuts,
 			commitPromptTemplate,
 			openPrPromptTemplate,
+			antStaffId,
 		});
 		if (!saved) {
 			setSaveError("Could not save runtime settings. Check runtime logs and try again.");
@@ -739,6 +746,21 @@ export function RuntimeSettingsDialog({
 						/>
 					) : null}
 				</div>
+
+				<h6 className="font-semibold text-text-primary mt-4 mb-2">Dima integration</h6>
+				<label className="block text-[13px] text-text-secondary mb-1" htmlFor="runtime-settings-ant-staff-id">
+					Staff ID
+				</label>
+				<input
+					id="runtime-settings-ant-staff-id"
+					type="text"
+					value={antStaffId}
+					onChange={(event) => setDimaStaffId(event.target.value.trim())}
+					placeholder="Enter your Ant staff ID"
+					disabled={controlsDisabled}
+					className="h-8 w-full max-w-xs rounded-md border border-border bg-surface-2 px-2 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-border-focus focus:outline-none disabled:opacity-40"
+				/>
+				<p className="text-text-secondary text-[13px] mt-1 mb-0">Required for importing work items from Dima.</p>
 
 				<h5 className="font-semibold text-text-primary mt-4 mb-0">Project</h5>
 				<p

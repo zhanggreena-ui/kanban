@@ -32,6 +32,7 @@ export function KanbanBoard({
 	taskSessions,
 	onCardSelect,
 	onCreateTask,
+	onImportFromDima,
 	onStartTask,
 	onStartAllTasks,
 	onClearTrash,
@@ -57,6 +58,7 @@ export function KanbanBoard({
 	taskSessions: Record<string, RuntimeTaskSessionSummary>;
 	onCardSelect: (taskId: string) => void;
 	onCreateTask: () => void;
+	onImportFromDima?: () => void;
 	onStartTask?: (taskId: string) => void;
 	onStartAllTasks?: () => void;
 	onClearTrash?: () => void;
@@ -381,6 +383,7 @@ export function KanbanBoard({
 						column={column}
 						taskSessions={taskSessions}
 						onCreateTask={column.id === "backlog" ? onCreateTask : undefined}
+						onImportFromDima={column.id === "backlog" ? onImportFromDima : undefined}
 						onStartTask={column.id === "backlog" ? onStartTask : undefined}
 						onStartAllTasks={column.id === "backlog" ? onStartAllTasks : undefined}
 						onClearTrash={column.id === "trash" ? onClearTrash : undefined}
