@@ -832,8 +832,8 @@ export function DiffViewerPanel({
 				flexDirection: "column",
 				minWidth: 0,
 				minHeight: 0,
-				background: "var(--color-surface-0)",
-				borderRight: "1px solid var(--color-divider)",
+				background: "#0f1217",
+				borderRight: "1px solid rgba(255, 255, 255, 0.06)",
 			}}
 		>
 			{groupedByPath.length === 0 ? (
@@ -880,7 +880,7 @@ export function DiffViewerPanel({
 								>
 									<button
 										type="button"
-										className="kb-diff-file-header flex w-full items-center gap-2 rounded-t-md border border-border bg-surface-1 px-2 py-1.5 text-left text-[12px] text-text-primary hover:bg-surface-3 active:bg-surface-4 cursor-pointer"
+										className="kb-diff-file-header flex w-full cursor-pointer items-center gap-2 rounded-t-md border border-white/6 bg-[#0f1217] px-2 py-1.5 text-left text-[12px] text-text-primary hover:bg-white/[0.04] active:bg-white/[0.06]"
 										aria-expanded={isExpanded}
 										aria-current={selectedPath === group.path ? "true" : undefined}
 										onClick={() => {
@@ -916,7 +916,7 @@ export function DiffViewerPanel({
 									</button>
 									{isExpanded ? (
 										<div
-											className="rounded-b-md border-x border-b border-border bg-surface-1"
+											className="rounded-b-md border-x border-b border-white/6 bg-[#0f1217]"
 											style={{ overflow: "hidden" }}
 										>
 											{group.entries.map((entry) => (

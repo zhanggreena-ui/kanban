@@ -49,6 +49,25 @@ describe("TopBar", () => {
 		expect(container.textContent).toContain("全部");
 	});
 
+	it("hides 我的 and 全部 toggles in task detail mode", async () => {
+		await act(async () => {
+			root.render(
+				<TopBar
+					openTargetOptions={[]}
+					selectedOpenTargetId="vscode"
+					onSelectOpenTarget={() => {}}
+					onOpenWorkspace={() => {}}
+					canOpenWorkspace={false}
+					isOpeningWorkspace={false}
+					hideTaskScopeToggle
+				/>,
+			);
+		});
+
+		expect(container.textContent).not.toContain("我的");
+		expect(container.textContent).not.toContain("全部");
+	});
+
 	it("opens settings when the settings button is clicked", async () => {
 		const onOpenSettings = vi.fn();
 

@@ -508,7 +508,13 @@ export function useBoardInteractions({
 		});
 	}, [programmaticCardMoveCycle, sessions, setBoard, setSelectedTaskId, tryProgrammaticCardMove]);
 
-	const { confirmMoveTaskToTrash, handleCreateDependency, handleDeleteDependency, requestMoveTaskToTrash } =
+	const {
+		confirmMoveTaskToTrash,
+		handleCreateDependency,
+		handleDeleteDependency,
+		requestMoveTaskToTrash,
+		requestMoveTaskToDone,
+	} =
 		useLinkedBacklogTaskActions({
 			board,
 			setBoard,
@@ -622,6 +628,17 @@ export function useBoardInteractions({
 				return;
 			}
 
+			if (moveEvent.toColumnId === "done") {
+				setBoard(applied.board);
+				const requestPromise = requestMoveTaskToDone(moveEvent.taskId, moveEvent.fromColumnId, {
+					optimisticMoveApplied: true,
+				});
+				void requestPromise.finally(() => {
+					resolvePendingProgrammaticTrashMove(moveEvent.taskId);
+				});
+				return;
+			}
+
 			if (
 				(moveEvent.fromColumnId === "done" ||
 					moveEvent.fromColumnId === "cancelled" ||
@@ -667,6 +684,7 @@ export function useBoardInteractions({
 			kickoffTaskInProgress,
 			maybeRequestNotificationPermissionForTaskStart,
 			requestMoveTaskToTrash,
+			requestMoveTaskToDone,
 			resumeTaskFromTrash,
 			resolvePendingProgrammaticStartMove,
 			resolvePendingProgrammaticTrashMove,

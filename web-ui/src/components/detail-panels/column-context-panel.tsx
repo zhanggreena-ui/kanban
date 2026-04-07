@@ -75,7 +75,7 @@ function ColumnSection({
 	}, [column.cards, selectedCardId]);
 
 	return (
-		<div className="bg-surface-1 rounded-lg shrink-0">
+		<div className="shrink-0 rounded-[14px] border border-white/6 bg-[#0f1217] shadow-[0_18px_48px_rgba(0,0,0,0.24)]">
 			<div
 				style={{
 					display: "flex",
@@ -86,7 +86,7 @@ function ColumnSection({
 				<button
 					type="button"
 					onClick={() => setOpen((prev) => !prev)}
-					className="hover:bg-surface-0 rounded-md"
+					className="rounded-md hover:bg-white/[0.04]"
 					style={{
 						height: 32,
 						flex: "1 1 auto",
@@ -260,7 +260,7 @@ function ColumnSection({
 								})()}
 								{provided.placeholder}
 								{column.cards.length === 0 ? (
-									<div className="flex items-center justify-center py-4 text-text-tertiary text-xs">Empty</div>
+									<div className="flex items-center justify-center py-4 text-xs text-text-tertiary">Empty</div>
 								) : null}
 							</div>
 						);
@@ -362,8 +362,8 @@ export function ColumnContextPanel({
 				width: "20%",
 				minHeight: 0,
 				overflow: "hidden",
-				background: "var(--color-surface-0)",
-				borderRight: "1px solid var(--color-divider)",
+				background: "#0f1217",
+				borderRight: "1px solid rgba(255, 255, 255, 0.06)",
 			}}
 		>
 			<DragDropContext onBeforeCapture={handleBeforeCapture} onDragEnd={handleDragEnd}>

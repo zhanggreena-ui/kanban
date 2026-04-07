@@ -33,7 +33,7 @@ export function isAllowedCrossColumnCardMove(
 	if (fromColumnId === "backlog" && toColumnId === "in_progress") {
 		return true;
 	}
-	if (fromColumnId === "review" && toColumnId === "done") {
+	if (toColumnId === "done" && fromColumnId !== "done" && fromColumnId !== "cancelled") {
 		return true;
 	}
 	if (toColumnId === "cancelled" && fromColumnId !== "cancelled" && fromColumnId !== "done") {
@@ -98,7 +98,7 @@ export function isCardDropDisabled(
 		});
 	}
 	if (columnId === "done") {
-		return activeDragSourceColumnId !== "review";
+		return activeDragSourceColumnId === "done" || activeDragSourceColumnId === "cancelled";
 	}
 	if (columnId === "cancelled" || columnId === "trash") {
 		return (

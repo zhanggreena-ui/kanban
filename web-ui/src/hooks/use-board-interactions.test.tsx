@@ -201,6 +201,7 @@ describe("useBoardInteractions", () => {
 					handleDeleteDependency: () => {},
 					confirmMoveTaskToTrash: async () => {},
 					requestMoveTaskToTrash: async () => {},
+					requestMoveTaskToDone: async () => {},
 				};
 			},
 		);
@@ -285,6 +286,7 @@ describe("useBoardInteractions", () => {
 			handleDeleteDependency: () => {},
 			confirmMoveTaskToTrash: async () => {},
 			requestMoveTaskToTrash: async () => {},
+			requestMoveTaskToDone: async () => {},
 		});
 
 		const board = createBoard();
@@ -375,6 +377,7 @@ describe("useBoardInteractions", () => {
 			handleDeleteDependency: () => {},
 			confirmMoveTaskToTrash: async () => {},
 			requestMoveTaskToTrash: async () => {},
+			requestMoveTaskToDone: async () => {},
 		});
 
 		const board = createBoard();
@@ -440,6 +443,7 @@ describe("useBoardInteractions", () => {
 			handleDeleteDependency: () => {},
 			confirmMoveTaskToTrash: async () => {},
 			requestMoveTaskToTrash: async () => {},
+			requestMoveTaskToDone: async () => {},
 		});
 
 		const trashTask = createTask("task-trash", "Trash task", 2);

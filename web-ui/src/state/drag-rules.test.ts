@@ -57,4 +57,12 @@ describe("drag rules", () => {
 	it("allows manual trash to review drops", () => {
 		expect(isCardDropDisabled("review", "trash")).toBe(false);
 	});
+
+	it("allows manual backlog to done drops", () => {
+		expect(isCardDropDisabled("done", "backlog")).toBe(false);
+	});
+
+	it("keeps manual done to cancelled drops disabled", () => {
+		expect(isCardDropDisabled("cancelled", "done")).toBe(true);
+	});
 });

@@ -26,13 +26,13 @@ export function Dialog({
 		<RadixDialog.Root open={open} onOpenChange={onOpenChange}>
 			<RadixDialog.Portal>
 				<RadixDialog.Overlay
-					className="fixed inset-0 z-50 bg-black/60"
+					className="fixed inset-0 z-50 bg-black/72"
 					style={{ animation: "kb-overlay-show 150ms ease" }}
 				/>
 				<RadixDialog.Content
 					aria-describedby={contentAriaDescribedBy}
 					className={cn(
-						"fixed left-1/2 top-1/2 z-50 w-[90vw] max-w-lg max-h-[85vh] flex flex-col rounded-lg border border-[#5A6572] bg-surface-1 shadow-2xl focus:outline-none",
+						"fixed left-1/2 top-1/2 z-50 flex max-h-[85vh] w-[90vw] max-w-lg flex-col rounded-[14px] border border-white/8 bg-[#0f1217] shadow-[0_24px_64px_rgba(0,0,0,0.42)] focus:outline-none",
 						contentClassName,
 					)}
 					style={{ animation: "kb-dialog-show 150ms ease", transform: "translate(-50%, -50%)" }}
@@ -54,13 +54,13 @@ export function DialogHeader({
 	children?: ReactNode;
 }): React.ReactElement {
 	return (
-		<div className="flex items-center justify-between px-2 py-2 bg-surface-2 border-b border-[#5A6572] shrink-0 rounded-t-lg">
+		<div className="flex shrink-0 items-center justify-between rounded-t-[14px] border-b border-white/6 bg-white/[0.02] px-3 py-2.5">
 			<RadixDialog.Title className="flex items-center gap-2 text-sm font-semibold text-text-primary">
 				{icon ? <span className="text-text-secondary">{icon}</span> : null}
 				{title}
 			</RadixDialog.Title>
 			{children}
-			<RadixDialog.Close className="p-1 rounded-md text-text-tertiary hover:text-text-primary hover:bg-surface-3 cursor-pointer">
+			<RadixDialog.Close className="cursor-pointer rounded-md p-1 text-text-tertiary hover:bg-white/[0.06] hover:text-text-primary">
 				<X size={16} />
 			</RadixDialog.Close>
 		</div>
@@ -68,12 +68,12 @@ export function DialogHeader({
 }
 
 export function DialogBody({ children, className }: { children: ReactNode; className?: string }): React.ReactElement {
-	return <div className={cn("p-4 overflow-y-auto flex-1 min-h-0 bg-surface-1", className)}>{children}</div>;
+	return <div className={cn("min-h-0 flex-1 overflow-y-auto bg-[#0f1217] p-4", className)}>{children}</div>;
 }
 
 export function DialogFooter({ children }: { children: ReactNode }): React.ReactElement {
 	return (
-		<div className="flex justify-end gap-2 px-2 py-2 bg-surface-2 border-t border-[#5A6572] shrink-0 rounded-b-lg">
+		<div className="flex shrink-0 justify-end gap-2 rounded-b-[14px] border-t border-white/6 bg-white/[0.02] px-3 py-2.5">
 			{children}
 		</div>
 	);
@@ -96,11 +96,11 @@ export function AlertDialog({
 		<RadixAlertDialog.Root open={open} onOpenChange={onOpenChange}>
 			<RadixAlertDialog.Portal>
 				<RadixAlertDialog.Overlay
-					className="fixed inset-0 z-50 bg-black/60"
+					className="fixed inset-0 z-50 bg-black/72"
 					style={{ animation: "kb-overlay-show 150ms ease" }}
 				/>
 				<RadixAlertDialog.Content
-					className="fixed left-1/2 top-1/2 z-50 flex max-h-[85vh] w-[90vw] max-w-md flex-col rounded-lg border border-[#5A6572] bg-surface-1 shadow-2xl focus:outline-none"
+					className="fixed left-1/2 top-1/2 z-50 flex max-h-[85vh] w-[90vw] max-w-md flex-col rounded-[14px] border border-white/8 bg-[#0f1217] shadow-[0_24px_64px_rgba(0,0,0,0.42)] focus:outline-none"
 					style={{ animation: "kb-dialog-show 150ms ease", transform: "translate(-50%, -50%)" }}
 				>
 					{children}
@@ -118,7 +118,7 @@ export function AlertDialogHeader({
 	className?: string;
 }): React.ReactElement {
 	return (
-		<div className={cn("px-2 py-2 bg-surface-2 border-b border-[#5A6572] shrink-0 rounded-t-lg", className)}>
+		<div className={cn("shrink-0 rounded-t-[14px] border-b border-white/6 bg-white/[0.02] px-3 py-2.5", className)}>
 			{children}
 		</div>
 	);
@@ -134,7 +134,7 @@ export function AlertDialogBody({
 	return (
 		<div
 			className={cn(
-				"flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto bg-surface-1 p-4 text-[13px] text-text-secondary",
+				"flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto bg-[#0f1217] p-4 text-[13px] text-text-secondary",
 				className,
 			)}
 		>
@@ -153,7 +153,7 @@ export function AlertDialogFooter({
 	return (
 		<div
 			className={cn(
-				"flex justify-end gap-2 px-2 py-2 bg-surface-2 border-t border-[#5A6572] shrink-0 rounded-b-lg",
+				"flex shrink-0 justify-end gap-2 rounded-b-[14px] border-t border-white/6 bg-white/[0.02] px-3 py-2.5",
 				className,
 			)}
 		>

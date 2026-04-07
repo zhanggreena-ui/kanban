@@ -101,7 +101,7 @@ export function FileTreePanel({
 				flexDirection: "column",
 				minWidth: 0,
 				minHeight: 0,
-				background: "var(--color-surface-0)",
+				background: "#0f1217",
 			}}
 		>
 			<div style={{ flex: "1 1 0", minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: 8 }}>

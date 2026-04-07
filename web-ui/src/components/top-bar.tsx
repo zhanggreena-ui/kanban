@@ -1,5 +1,5 @@
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { ArrowLeft, Bug, ChevronDown, Folder, FolderOpen, Plus, Settings, Terminal } from "lucide-react";
+import { ArrowLeft, Bug, ChevronDown, Folder, FolderOpen, Plus, RefreshCw, Settings, Terminal } from "lucide-react";
 import type { ReactElement } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,7 @@ export function TopBar({
 	workspacePath,
 	isWorkspacePathLoading = false,
 	runtimeHint,
+	onGitPull,
 	onToggleTerminal,
 	isTerminalOpen,
 	isTerminalLoading,
@@ -37,6 +38,7 @@ export function TopBar({
 	canOpenWorkspace,
 	isOpeningWorkspace,
 	hideProjectDependentActions = false,
+	hideTaskScopeToggle = false,
 }: {
 	onBack?: () => void;
 	workspacePath?: string;
@@ -71,6 +73,7 @@ export function TopBar({
 	canOpenWorkspace: boolean;
 	isOpeningWorkspace: boolean;
 	hideProjectDependentActions?: boolean;
+	hideTaskScopeToggle?: boolean;
 }): ReactElement {
 	const folderName = getFolderName(workspacePath ? formatPathForDisplay(workspacePath) : undefined);
 
@@ -93,7 +96,7 @@ export function TopBar({
 						aria-label="返回看板"
 					/>
 				) : null}
-				{!hideProjectDependentActions ? (
+				{!hideProjectDependentActions && !hideTaskScopeToggle ? (
 					<div className="flex items-center rounded-full border border-white/8 bg-white/[0.04] p-1">
 						<button
 							type="button"
@@ -139,13 +142,28 @@ export function TopBar({
 									<DropdownMenu.Item
 										key={option.id}
 										className={cn(
-											"flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm text-text-primary outline-none data-[highlighted]:bg-white/[0.08]",
+											"group flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm text-text-primary outline-none data-[highlighted]:bg-white/[0.08]",
 											selectedOpenTargetId === option.id && "bg-white/[0.06]",
 										)}
 										onSelect={() => onSelectOpenTarget(option.id)}
 									>
 										<FolderOpen size={14} />
 										<span className="flex-1 truncate">{option.label}</span>
+										{onGitPull ? (
+											<button
+												type="button"
+												className="inline-flex h-7 w-7 items-center justify-center rounded-md text-text-tertiary opacity-0 transition-opacity hover:bg-white/[0.08] hover:text-text-primary group-hover:opacity-100"
+												aria-label={`从仓库更新 ${option.label}`}
+												title="从仓库更新"
+												onClick={(event) => {
+													event.preventDefault();
+													event.stopPropagation();
+													onGitPull();
+												}}
+											>
+												<RefreshCw size={14} />
+											</button>
+										) : null}
 									</DropdownMenu.Item>
 								))}
 								<DropdownMenu.Separator className="my-1 h-px bg-white/8" />

@@ -13,6 +13,10 @@ import {
 	AlertDialogFooter,
 	AlertDialogHeader,
 	AlertDialogTitle,
+	Dialog,
+	DialogBody,
+	DialogFooter,
+	DialogHeader,
 } from "@/components/ui/dialog";
 import { Kbd } from "@/components/ui/kbd";
 import { Spinner } from "@/components/ui/spinner";
@@ -188,11 +192,11 @@ export function ProjectNavigationPanel({
 	if (isCollapsed) {
 		return (
 			<aside
-				className="flex flex-col items-center min-h-0 overflow-hidden bg-surface-1 relative shrink-0 py-2 gap-1.5"
+				className="relative flex shrink-0 flex-col items-center gap-1.5 overflow-hidden bg-[#0f1217] py-2"
 				style={{
 					width: COLLAPSED_WIDTH,
 					minWidth: COLLAPSED_WIDTH,
-					borderRight: "1px solid var(--color-divider)",
+					borderRight: "1px solid rgba(255, 255, 255, 0.06)",
 				}}
 			>
 				<div
@@ -224,7 +228,7 @@ export function ProjectNavigationPanel({
 				})}
 				<button
 					type="button"
-					title="Add project"
+					title="添加项目"
 					onClick={onAddProject}
 					disabled={removingProjectId !== null}
 					className="w-8 h-8 rounded-md text-xs shrink-0 border-0 cursor-pointer flex items-center justify-center bg-transparent text-text-tertiary hover:text-text-secondary hover:bg-surface-2 mt-auto"
@@ -237,12 +241,12 @@ export function ProjectNavigationPanel({
 
 	return (
 		<aside
-			className="flex flex-col min-h-0 overflow-hidden bg-surface-1 relative shrink-0"
+			className="relative flex shrink-0 flex-col overflow-hidden bg-[#0f1217]"
 			style={{
 				width: sidebarWidth,
 				minWidth: SIDEBAR_MIN_EXPANDED_WIDTH,
 				maxWidth: SIDEBAR_MAX_EXPANDED_WIDTH,
-				borderRight: "1px solid var(--color-divider)",
+				borderRight: "1px solid rgba(255, 255, 255, 0.06)",
 			}}
 		>
 			<div
@@ -338,7 +342,7 @@ export function ProjectNavigationPanel({
 								disabled={removingProjectId !== null}
 							>
 								<Plus size={14} className="shrink-0" />
-								<span className="text-sm">Add Project</span>
+								<span className="text-sm">添加项目</span>
 							</button>
 						) : null}
 					</div>
@@ -346,10 +350,10 @@ export function ProjectNavigationPanel({
 				</>
 			) : (
 				<div className="flex flex-1 min-h-0 flex-col">
-					<div className="flex flex-1 min-h-0 overflow-hidden bg-surface-1 px-2 pb-2 pt-1">
+					<div className="flex min-h-0 flex-1 overflow-hidden bg-[#0f1217] px-2 pb-2 pt-1">
 						{agentSectionContent ?? (
-							<div className="flex w-full items-center justify-center rounded-md border border-border bg-surface-2 px-3 text-center text-sm text-text-secondary">
-								Select a project to use the agent.
+							<div className="flex w-full items-center justify-center rounded-xl border border-white/6 bg-white/[0.02] px-3 text-center text-sm text-text-secondary">
+								选择一个项目后即可使用智能体。
 							</div>
 						)}
 					</div>
@@ -364,17 +368,16 @@ export function ProjectNavigationPanel({
 				}}
 			>
 				<AlertDialogHeader>
-					<AlertDialogTitle>Remove Project</AlertDialogTitle>
+					<AlertDialogTitle>删除项目</AlertDialogTitle>
 				</AlertDialogHeader>
 				<AlertDialogBody>
 					<AlertDialogDescription asChild>
 						<div className="flex flex-col gap-3">
-							<p>{pendingProjectRemoval ? pendingProjectRemoval.name : "This project"}</p>
+							<p>{pendingProjectRemoval ? pendingProjectRemoval.name : "当前项目"}</p>
 							<p className="text-text-primary">
-								This will delete all project tasks ({pendingProjectTaskCount}), remove task
-								workspaces/worktrees, and stop any running processes for this project.
+								这会删除该项目下的全部任务（{pendingProjectTaskCount} 个），移除任务工作区，并停止该项目的相关运行进程。
 							</p>
-							<p className="text-text-primary">This action cannot be undone.</p>
+							<p className="text-text-primary">此操作不可撤销。</p>
 						</div>
 					</AlertDialogDescription>
 				</AlertDialogBody>
@@ -389,7 +392,7 @@ export function ProjectNavigationPanel({
 								}
 							}}
 						>
-							Cancel
+							取消
 						</Button>
 					</AlertDialogCancel>
 					<AlertDialogAction asChild>
@@ -409,10 +412,10 @@ export function ProjectNavigationPanel({
 							{isProjectRemovalPending ? (
 								<>
 									<Spinner size={14} />
-									Removing...
+									删除中...
 								</>
 							) : (
-								"Remove Project"
+								"确认删除"
 							)}
 						</Button>
 					</AlertDialogAction>
@@ -426,19 +429,19 @@ const MOD = isMacPlatform ? "⌘" : modifierKeyLabel;
 const ALT = isMacPlatform ? "⌥" : "Alt";
 
 const ESSENTIAL_SHORTCUTS = [
-	{ keys: ["C"], label: "New task" },
-	{ keys: [MOD, "B"], label: "Start backlog tasks" },
-	{ keys: [MOD, "Shift", "S"], label: "Settings" },
-	{ keys: ["Click", MOD], label: "Hold to link tasks" },
-	{ keys: [MOD, "G"], label: "Toggle git view" },
-	{ keys: [MOD, "J"], label: "Toggle terminal" },
+	{ keys: ["C"], label: "新建任务" },
+	{ keys: [MOD, "B"], label: "启动待开始任务" },
+	{ keys: [MOD, "Shift", "S"], label: "打开设置" },
+	{ keys: ["点击", MOD], label: "按住以创建任务依赖" },
+	{ keys: [MOD, "G"], label: "切换代码视图" },
+	{ keys: [MOD, "J"], label: "切换终端" },
 ];
 
 const MORE_SHORTCUTS = [
-	{ keys: [MOD, "Shift", "A"], label: "Toggle plan / act" },
-	{ keys: [ALT, "Shift", "Enter"], label: "Start and open task" },
-	{ keys: [MOD, "M"], label: "Expand terminal" },
-	{ keys: ["Esc"], label: "Close / back" },
+	{ keys: [MOD, "Shift", "A"], label: "切换 Plan / Act" },
+	{ keys: [ALT, "Shift", "Enter"], label: "启动并打开任务" },
+	{ keys: [MOD, "M"], label: "展开终端" },
+	{ keys: ["Esc"], label: "关闭 / 返回" },
 ];
 
 function ShortcutHint({ keys, label }: { keys: string[]; label: string }): React.ReactElement {
@@ -479,7 +482,7 @@ function ShortcutsCard(): React.ReactElement {
 							className="flex items-center gap-1 mt-1.5 text-xs text-text-tertiary hover:text-text-secondary cursor-pointer bg-transparent border-none p-0"
 						>
 							{expanded ? <ChevronUp size={11} /> : <ChevronDown size={11} />}
-							{expanded ? "Less" : "All shortcuts"}
+							{expanded ? "收起" : "查看全部快捷键"}
 						</button>
 					</Collapsible.Trigger>
 				</Collapsible.Root>
@@ -541,6 +544,11 @@ function ProjectRow({
 	const isRemovingProject = removingProjectId === project.id;
 	const hasAnyProjectRemoval = removingProjectId !== null;
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
+	const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
+	const inviteLink =
+		typeof window === "undefined"
+			? `https://aidus.local/invite?projectId=${project.id}`
+			: `${window.location.origin}/invite?projectId=${project.id}`;
 	const taskCountBadges: TaskCountBadge[] = [
 		{
 			id: "backlog",
@@ -646,11 +654,17 @@ function ProjectRow({
 							side="bottom"
 							align="end"
 							sideOffset={4}
-							className="z-50 min-w-[140px] rounded-md border border-border-bright bg-surface-1 p-1 shadow-lg"
+							className="z-50 min-w-[140px] rounded-xl border border-white/8 bg-[#0f1217] p-1.5 shadow-[0_18px_48px_rgba(0,0,0,0.34)]"
 							onCloseAutoFocus={(event) => event.preventDefault()}
 						>
 							<DropdownMenu.Item
-								className="flex items-center gap-2 rounded-sm px-2 py-1.5 text-[13px] text-status-red cursor-pointer outline-none data-[highlighted]:bg-surface-3"
+								className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] text-text-primary outline-none data-[highlighted]:bg-white/[0.06]"
+								onSelect={() => setIsInviteDialogOpen(true)}
+							>
+								邀请成员
+							</DropdownMenu.Item>
+							<DropdownMenu.Item
+								className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] text-status-red outline-none data-[highlighted]:bg-white/[0.06]"
 								onSelect={() => onRemove(project.id)}
 							>
 								删除项目
@@ -659,6 +673,40 @@ function ProjectRow({
 					</DropdownMenu.Portal>
 				</DropdownMenu.Root>
 			</div>
+			<Dialog open={isInviteDialogOpen} onOpenChange={setIsInviteDialogOpen} contentClassName="max-w-xl">
+				<DialogHeader title="邀请成员" />
+				<DialogBody className="space-y-4">
+					<div className="space-y-1">
+						<p className="text-sm font-medium text-text-primary">项目名称</p>
+						<p className="text-sm text-text-secondary">{project.name}</p>
+					</div>
+					<div className="space-y-2">
+						<p className="text-sm font-medium text-text-primary">邀请链接</p>
+						<div className="rounded-xl border border-white/6 bg-white/[0.02] px-3 py-2 text-sm text-text-secondary">
+							{inviteLink}
+						</div>
+						<p className="text-xs text-text-tertiary">
+							当前为前端占位页面。后续接入成员体系和 BUC 鉴权后，这里会支持真实邀请、成员加入校验和邀请失效控制。
+						</p>
+					</div>
+					<div className="space-y-2">
+						<p className="text-sm font-medium text-text-primary">后续将支持</p>
+						<ul className="list-disc space-y-1 pl-5 text-sm text-text-secondary">
+							<li>复制和分享邀请链接</li>
+							<li>查看已邀请和已加入成员</li>
+							<li>按角色设置项目访问权限</li>
+						</ul>
+					</div>
+				</DialogBody>
+				<DialogFooter>
+					<Button variant="ghost" onClick={() => setIsInviteDialogOpen(false)}>
+						关闭
+					</Button>
+					<Button variant="primary" onClick={() => setIsInviteDialogOpen(false)}>
+						复制链接
+					</Button>
+				</DialogFooter>
+			</Dialog>
 		</div>
 	);
 }

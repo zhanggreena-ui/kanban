@@ -65,9 +65,7 @@ function isEventInsideDialog(target: EventTarget | null): boolean {
 
 function WorkspaceChangesLoadingPanel({ panelFlex }: { panelFlex: string }): React.ReactElement {
 	return (
-		<div
-			style={{ display: "flex", flex: "1.6 1 0", minWidth: 0, minHeight: 0, background: "var(--color-surface-0)" }}
-		>
+		<div style={{ display: "flex", flex: "1.6 1 0", minWidth: 0, minHeight: 0, background: "#0f1217" }}>
 			<div
 				style={{
 					display: "flex",
@@ -122,9 +120,7 @@ function WorkspaceChangesLoadingPanel({ panelFlex }: { panelFlex: string }): Rea
 
 function WorkspaceChangesEmptyPanel({ title }: { title: string }): React.ReactElement {
 	return (
-		<div
-			style={{ display: "flex", flex: "1.6 1 0", minWidth: 0, minHeight: 0, background: "var(--color-surface-0)" }}
-		>
+		<div style={{ display: "flex", flex: "1.6 1 0", minWidth: 0, minHeight: 0, background: "#0f1217" }}>
 			<div className="kb-empty-state-center" style={{ flex: 1 }}>
 				<div className="flex flex-col items-center justify-center gap-3 py-12 text-text-tertiary">
 					<GitCompareArrows size={40} />
@@ -565,7 +561,7 @@ export function CardDetailView({
 				flex: "1 1 0",
 				minHeight: 0,
 				overflow: "hidden",
-				background: "var(--color-surface-0)",
+				background: "#0f1217",
 			}}
 		>
 			{!isDiffExpanded ? (
@@ -689,7 +685,7 @@ export function CardDetailView({
 									style={{
 										position: "relative",
 										flex: "0 0 1px",
-										background: "var(--color-divider)",
+										background: "rgba(255, 255, 255, 0.06)",
 										zIndex: 2,
 									}}
 								>

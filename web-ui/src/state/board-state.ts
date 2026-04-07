@@ -461,6 +461,21 @@ export function trashTaskAndGetReadyLinkedTaskIds(
 	};
 }
 
+export function moveTaskToTerminalColumnAndGetReadyLinkedTaskIds(
+	board: BoardData,
+	taskId: string,
+	targetColumnId: "done" | "cancelled",
+): { board: BoardData; moved: boolean; readyTaskIds: string[] } {
+	const result = runtimeTaskState.trashTaskAndGetReadyLinkedTaskIds(serializeBoardToRuntime(board), taskId);
+	const nextBoard = deserializeRuntimeBoard(result.board);
+	const movedToTerminal = moveTaskToColumn(nextBoard, taskId, targetColumnId, { insertAtTop: true });
+	return {
+		board: movedToTerminal.board,
+		moved: result.moved,
+		readyTaskIds: result.readyTaskIds,
+	};
+}
+
 export function applyDragResult(
 	board: BoardData,
 	result: DropResult,

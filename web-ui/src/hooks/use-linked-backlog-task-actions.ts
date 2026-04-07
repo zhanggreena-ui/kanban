@@ -7,6 +7,7 @@ import {
 	addTaskDependency,
 	findCardSelection,
 	moveTaskToColumn,
+	moveTaskToTerminalColumnAndGetReadyLinkedTaskIds,
 	removeTaskDependency,
 	trashTaskAndGetReadyLinkedTaskIds,
 } from "@/state/board-state";
@@ -49,6 +50,11 @@ export function useLinkedBacklogTaskActions({
 	handleDeleteDependency: (dependencyId: string) => void;
 	confirmMoveTaskToTrash: (task: BoardCard, currentBoard?: BoardData) => Promise<void>;
 	requestMoveTaskToTrash: (
+		taskId: string,
+		fromColumnId: BoardColumnId,
+		options?: RequestMoveTaskToTrashOptions,
+	) => Promise<void>;
+	requestMoveTaskToDone: (
 		taskId: string,
 		fromColumnId: BoardColumnId,
 		options?: RequestMoveTaskToTrashOptions,
@@ -181,6 +187,85 @@ export function useLinkedBacklogTaskActions({
 		],
 	);
 
+	const performMoveTaskToDone = useCallback(
+		async (task: BoardCard, currentBoard?: BoardData): Promise<void> => {
+			const boardBeforeMove = currentBoard ?? boardRef.current;
+			const completed = moveTaskToTerminalColumnAndGetReadyLinkedTaskIds(boardBeforeMove, task.id, "done");
+			if (!completed.moved) {
+				await stopTaskSession(task.id);
+				await cleanupTaskWorkspace(task.id);
+				return;
+			}
+
+			setBoard((currentBoardState) => {
+				const latestResult = moveTaskToTerminalColumnAndGetReadyLinkedTaskIds(currentBoardState, task.id, "done");
+				return latestResult.moved ? latestResult.board : currentBoardState;
+			});
+			setSelectedTaskId((currentSelectedTaskId) =>
+				currentSelectedTaskId === task.id
+					? getNextDetailTaskIdAfterTrashMove(boardBeforeMove, task.id)
+					: currentSelectedTaskId,
+			);
+
+			const readyTasks = completed.readyTaskIds
+				.map((readyTaskId) => findCardSelection(completed.board, readyTaskId)?.card ?? null)
+				.filter((readyTask): readyTask is BoardCard => readyTask !== null);
+
+			if (readyTasks.length > 0) {
+				maybeRequestNotificationPermissionForTaskStart();
+				let startedTaskCount = 0;
+				if (startBacklogTaskWithAnimation) {
+					const startedTaskPromises: Promise<boolean>[] = [];
+					for (const [index, readyTask] of readyTasks.entries()) {
+						startedTaskPromises.push(startBacklogTaskWithAnimation(readyTask));
+						if (index < readyTasks.length - 1) {
+							await waitForBacklogStartAnimationAvailability?.();
+						}
+					}
+					const startedTasks = await Promise.all(startedTaskPromises);
+					startedTaskCount = startedTasks.filter(Boolean).length;
+				} else {
+					setBoard((currentBoardState) => {
+						let nextBoardState = currentBoardState;
+						for (const readyTask of readyTasks) {
+							const moved = moveTaskToColumn(nextBoardState, readyTask.id, "in_progress", {
+								insertAtTop: true,
+							});
+							if (moved.moved) {
+								nextBoardState = moved.board;
+							}
+						}
+						return nextBoardState;
+					});
+					for (const readyTask of readyTasks) {
+						const started = await kickoffTaskInProgress(readyTask, readyTask.id, "backlog", {
+							optimisticMove: true,
+						});
+						if (started) {
+							startedTaskCount += 1;
+						}
+					}
+				}
+				if (startedTaskCount > 0) {
+					trackTasksAutoStartedFromDependency(startedTaskCount);
+				}
+			}
+
+			await Promise.all([stopTaskSession(task.id), stopTaskSession(getDetailTerminalTaskId(task.id))]);
+			await cleanupTaskWorkspace(task.id);
+		},
+		[
+			cleanupTaskWorkspace,
+			kickoffTaskInProgress,
+			maybeRequestNotificationPermissionForTaskStart,
+			setBoard,
+			setSelectedTaskId,
+			startBacklogTaskWithAnimation,
+			stopTaskSession,
+			waitForBacklogStartAnimationAvailability,
+		],
+	);
+
 	const requestMoveTaskToTrash = useCallback(
 		async (taskId: string, _fromColumnId: BoardColumnId, options?: RequestMoveTaskToTrashOptions): Promise<void> => {
 			const boardSnapshot = boardRef.current;
@@ -212,6 +297,31 @@ export function useLinkedBacklogTaskActions({
 		[performMoveTaskToTrash, setSelectedTaskId],
 	);
 
+	const requestMoveTaskToDone = useCallback(
+		async (taskId: string, _fromColumnId: BoardColumnId, options?: RequestMoveTaskToTrashOptions): Promise<void> => {
+			const boardSnapshot = boardRef.current;
+			const selection = findCardSelection(boardSnapshot, taskId);
+			if (!selection) {
+				return;
+			}
+
+			const moveSelectionIfOptimisticMoveIsConfirmed = () => {
+				if (!options?.optimisticMoveApplied) {
+					return;
+				}
+				setSelectedTaskId((currentSelectedTaskId) =>
+					currentSelectedTaskId === taskId
+						? getNextDetailTaskIdAfterTrashMove(boardSnapshot, taskId)
+						: currentSelectedTaskId,
+				);
+			};
+
+			moveSelectionIfOptimisticMoveIsConfirmed();
+			await performMoveTaskToDone(selection.card, boardSnapshot);
+		},
+		[performMoveTaskToDone, setSelectedTaskId],
+	);
+
 	return {
 		handleCreateDependency,
 		handleDeleteDependency,
@@ -219,5 +329,6 @@ export function useLinkedBacklogTaskActions({
 			await performMoveTaskToTrash(task, currentBoard);
 		},
 		requestMoveTaskToTrash,
+		requestMoveTaskToDone,
 	};
 }
