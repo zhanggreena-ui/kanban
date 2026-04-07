@@ -6,6 +6,14 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import type {
+	DimaDetailRequest,
+	DimaDetailResponse,
+	DimaImportTaskRequest,
+	DimaImportTaskResponse,
+	DimaQueryRequest,
+	DimaQueryResponse,
+	DimaSyncUpdateRequest,
+	DimaSyncUpdateResponse,
 	RuntimeClineAccountProfileResponse,
 	RuntimeClineAddProviderRequest,
 	RuntimeClineAddProviderResponse,
@@ -83,6 +91,14 @@ import type {
 	RuntimeWorktreeEnsureResponse,
 } from "../core/api-contract";
 import {
+	dimaDetailRequestSchema,
+	dimaDetailResponseSchema,
+	dimaImportTaskRequestSchema,
+	dimaImportTaskResponseSchema,
+	dimaQueryRequestSchema,
+	dimaQueryResponseSchema,
+	dimaSyncUpdateRequestSchema,
+	dimaSyncUpdateResponseSchema,
 	runtimeClineAccountProfileResponseSchema,
 	runtimeClineAddProviderRequestSchema,
 	runtimeClineAddProviderResponseSchema,
@@ -317,6 +333,12 @@ export interface RuntimeTrpcContext {
 	};
 	hooksApi: {
 		ingest: (input: RuntimeHookIngestRequest) => Promise<RuntimeHookIngestResponse>;
+	};
+	dimaApi: {
+		queryUserDima: (input: DimaQueryRequest) => Promise<DimaQueryResponse>;
+		getDimaDetailById: (input: DimaDetailRequest) => Promise<DimaDetailResponse>;
+		syncTask: (input: DimaSyncUpdateRequest) => Promise<DimaSyncUpdateResponse>;
+		importTask: (input: DimaImportTaskRequest) => Promise<DimaImportTaskResponse>;
 	};
 }
 
@@ -626,6 +648,32 @@ export const runtimeAppRouter = t.router({
 			.output(runtimeHookIngestResponseSchema)
 			.mutation(async ({ ctx, input }) => {
 				return await ctx.hooksApi.ingest(input);
+			}),
+	}),
+	dima: t.router({
+		queryUserDima: t.procedure
+			.input(dimaQueryRequestSchema)
+			.output(dimaQueryResponseSchema)
+			.query(async ({ ctx, input }) => {
+				return await ctx.dimaApi.queryUserDima(input);
+			}),
+		getDimaDetailById: t.procedure
+			.input(dimaDetailRequestSchema)
+			.output(dimaDetailResponseSchema)
+			.query(async ({ ctx, input }) => {
+				return await ctx.dimaApi.getDimaDetailById(input);
+			}),
+		syncTask: t.procedure
+			.input(dimaSyncUpdateRequestSchema)
+			.output(dimaSyncUpdateResponseSchema)
+			.mutation(async ({ ctx, input }) => {
+				return await ctx.dimaApi.syncTask(input);
+			}),
+		importTask: t.procedure
+			.input(dimaImportTaskRequestSchema)
+			.output(dimaImportTaskResponseSchema)
+			.mutation(async ({ ctx, input }) => {
+				return await ctx.dimaApi.importTask(input);
 			}),
 	}),
 });

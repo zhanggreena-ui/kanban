@@ -751,6 +751,7 @@ export const runtimeConfigResponseSchema = z.object({
 	openPrPromptTemplate: z.string(),
 	commitPromptTemplateDefault: z.string(),
 	openPrPromptTemplateDefault: z.string(),
+	antStaffId: z.string(),
 });
 export type RuntimeConfigResponse = z.infer<typeof runtimeConfigResponseSchema>;
 
@@ -762,6 +763,7 @@ export const runtimeConfigSaveRequestSchema = z.object({
 	readyForReviewNotificationsEnabled: z.boolean().optional(),
 	commitPromptTemplate: z.string().optional(),
 	openPrPromptTemplate: z.string().optional(),
+	antStaffId: z.string().optional(),
 });
 export type RuntimeConfigSaveRequest = z.infer<typeof runtimeConfigSaveRequestSchema>;
 
@@ -1067,3 +1069,41 @@ export const runtimeHookIngestResponseSchema = z.object({
 	error: z.string().optional(),
 });
 export type RuntimeHookIngestResponse = z.infer<typeof runtimeHookIngestResponseSchema>;
+
+// ---------------------------------------------------------------------------
+// Dima external API – tRPC request/response schemas
+// ---------------------------------------------------------------------------
+
+import {
+	dimaDetailRequestSchema,
+	dimaDetailResponseSchema,
+	dimaImportTaskRequestSchema,
+	dimaImportTaskResponseSchema,
+	dimaQueryRequestSchema,
+	dimaQueryResponseSchema,
+	dimaSyncUpdateRequestSchema,
+	dimaSyncUpdateResponseSchema,
+} from "../dima/dima-types";
+
+export {
+	dimaDetailRequestSchema,
+	dimaDetailResponseSchema,
+	dimaImportTaskRequestSchema,
+	dimaImportTaskResponseSchema,
+	dimaQueryRequestSchema,
+	dimaQueryResponseSchema,
+	dimaSyncUpdateRequestSchema,
+	dimaSyncUpdateResponseSchema,
+};
+
+export type {
+	DimaDetailRequest,
+	DimaDetailResponse,
+	DimaImportTaskRequest,
+	DimaImportTaskResponse,
+	DimaQueryRequest,
+	DimaQueryResponse,
+	DimaSyncUpdateRequest,
+	DimaSyncUpdateResponse,
+	DimaWorkItem,
+} from "../dima/dima-types";
