@@ -46,6 +46,31 @@ describe("ProjectNavigationPanel width persistence", () => {
 	let previousActEnvironment: boolean | undefined;
 	let previousAppVersion: unknown;
 	let previousInnerWidth: number;
+	let previousLocalStorage: Storage | undefined;
+	let localStorageStore: Map<string, string>;
+
+	function createMockStorage(): Storage {
+		return {
+			get length() {
+				return localStorageStore.size;
+			},
+			clear() {
+				localStorageStore.clear();
+			},
+			getItem(key: string) {
+				return localStorageStore.get(key) ?? null;
+			},
+			key(index: number) {
+				return Array.from(localStorageStore.keys())[index] ?? null;
+			},
+			removeItem(key: string) {
+				localStorageStore.delete(key);
+			},
+			setItem(key: string, value: string) {
+				localStorageStore.set(key, value);
+			},
+		};
+	}
 
 	beforeEach(() => {
 		previousActEnvironment = (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean })
@@ -59,18 +84,30 @@ describe("ProjectNavigationPanel width persistence", () => {
 			configurable: true,
 			writable: true,
 		});
-		localStorage.clear();
+		previousLocalStorage = window.localStorage;
+		localStorageStore = new Map();
+		Object.defineProperty(window, "localStorage", {
+			value: createMockStorage(),
+			configurable: true,
+		});
 		container = document.createElement("div");
 		document.body.appendChild(container);
 		root = createRoot(container);
 	});
 
 	afterEach(() => {
-		act(() => {
-			root.unmount();
-		});
-		container.remove();
-		localStorage.clear();
+		if (root) {
+			act(() => {
+				root.unmount();
+			});
+		}
+		container?.remove();
+		if (previousLocalStorage) {
+			Object.defineProperty(window, "localStorage", {
+				value: previousLocalStorage,
+				configurable: true,
+			});
+		}
 		if (previousActEnvironment === undefined) {
 			delete (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT;
 		} else {
