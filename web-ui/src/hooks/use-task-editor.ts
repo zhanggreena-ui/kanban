@@ -1,3 +1,4 @@
+import type { DimaWorkItem } from "@runtime-contract";
 import type { Dispatch, SetStateAction } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -70,6 +71,7 @@ export interface UseTaskEditorResult {
 	handleSaveAndStartEditedTask: () => void;
 	handleCreateTask: (options?: CreateTaskOptions) => string | null;
 	handleCreateTasks: (prompts: string[], options?: CreateTaskOptions) => string[];
+	handleImportFromDima: (workItems: DimaWorkItem[]) => string[];
 	resetTaskEditorState: () => void;
 }
 
@@ -398,6 +400,38 @@ export function useTaskEditor({
 		],
 	);
 
+	const handleImportFromDima = useCallback(
+		(workItems: DimaWorkItem[]): string[] => {
+			if (workItems.length === 0) {
+				return [];
+			}
+			const baseRef = newTaskBranchRef || resolvedDefaultTaskBranchRef;
+			if (!baseRef) {
+				return [];
+			}
+			const createdTaskIds: string[] = [];
+			let updatedBoard = board;
+			for (const workItem of workItems) {
+				const prompt = workItem.subject.trim();
+				if (!prompt) {
+					continue;
+				}
+				const created = addTaskToColumnWithResult(updatedBoard, "backlog", {
+					prompt,
+					baseRef,
+					dimaId: workItem.workItemId,
+				});
+				updatedBoard = created.board;
+				createdTaskIds.push(created.task.id);
+			}
+			if (createdTaskIds.length > 0) {
+				setBoard(updatedBoard);
+			}
+			return createdTaskIds;
+		},
+		[board, newTaskBranchRef, resolvedDefaultTaskBranchRef, setBoard],
+	);
+
 	const resetTaskEditorState = useCallback(() => {
 		setIsInlineTaskCreateOpen(false);
 		setEditingTaskId(null);
@@ -447,6 +481,7 @@ export function useTaskEditor({
 		handleSaveAndStartEditedTask,
 		handleCreateTask,
 		handleCreateTasks,
+		handleImportFromDima,
 		resetTaskEditorState,
 	};
 }

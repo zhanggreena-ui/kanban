@@ -24,6 +24,7 @@ export interface TaskDraft {
 	autoReviewMode?: TaskAutoReviewMode;
 	images?: TaskImage[];
 	baseRef: string;
+	dimaId?: string;
 }
 
 export interface TaskMoveEvent {
@@ -277,9 +278,20 @@ export function addTaskToColumnWithResult(
 		},
 		createBrowserUuid,
 	);
+	const task: BoardCard = draft.dimaId ? { ...result.task, dimaId: draft.dimaId } : result.task;
+	const boardWithDimaId =
+		task !== result.task
+			? {
+					...result.board,
+					columns: result.board.columns.map((column) => ({
+						...column,
+						cards: column.cards.map((card) => (card.id === task.id ? task : card)),
+					})),
+				}
+			: result.board;
 	return {
-		board: result.board,
-		task: result.task,
+		board: boardWithDimaId,
+		task,
 	};
 }
 
