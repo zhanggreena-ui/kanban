@@ -133,12 +133,12 @@ export function BoardColumn({
 								<div className="flex mb-1.5 shrink-0">
 									<Button
 										icon={<Plus size={14} />}
-										aria-label="Create New Dima"
+										aria-label="New Issue"
 										fill
 										onClick={onCreateTask}
 										className="rounded-r-none"
 									>
-										Create New Dima
+										New Issue
 									</Button>
 									<RadixPopover.Root open={isCreateMenuOpen} onOpenChange={setIsCreateMenuOpen}>
 										<RadixPopover.Trigger asChild>
@@ -169,7 +169,7 @@ export function BoardColumn({
 														}}
 													>
 														<Plus size={14} className="text-text-secondary" />
-														<span className="flex-1">Create New Dima</span>
+														<span className="flex-1">New Issue</span>
 													</button>
 													<button
 														type="button"

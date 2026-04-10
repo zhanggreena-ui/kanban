@@ -376,7 +376,7 @@ export function TaskCreateDialog({
 		[open, mode, handleRunSingleStartAction, onCreateStartAndOpen],
 	);
 
-	const dialogTitle = mode === "multi" ? `New Dimas${validTaskCount > 0 ? ` (${validTaskCount})` : ""}` : "New Dima";
+	const dialogTitle = mode === "multi" ? `New Issues${validTaskCount > 0 ? ` (${validTaskCount})` : ""}` : "New Issue";
 
 	const taskCountLabel = validTaskCount === 1 ? "task" : "tasks";
 	const primaryStartLabel = effectivePrimaryStartAction === "start" ? "Start task" : "Start and open";
